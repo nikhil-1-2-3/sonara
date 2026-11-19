@@ -196,6 +196,26 @@ export class MusicController {
       error: { code: "RIGHTS_NOT_FOUND", message: "No rights metadata found for track." },
     });
   }
+
+  async getRecommendations(req: Request, res: Response): Promise<void> {
+    const trackId = req.query.trackId as string | undefined;
+    const artistName = req.query.artistName as string | undefined;
+    const limit = parseInt(req.query.limit as string) || 10;
+
+    try {
+      const tracks = await genuineSongService.getRecommendations(trackId, artistName, limit);
+      res.status(200).json({
+        success: true,
+        data: tracks,
+      });
+    } catch (err) {
+      console.error("[Music Recommendations Error]", err);
+      res.status(500).json({
+        success: false,
+        error: { code: "RECOMMENDATIONS_FAILED", message: "Failed to fetch music recommendations." },
+      });
+    }
+  }
 }
 
 export const musicController = new MusicController();

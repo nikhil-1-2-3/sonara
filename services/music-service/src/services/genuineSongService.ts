@@ -408,6 +408,33 @@ export class GenuineSongService {
     const res = await this.search(q, 12);
     return res.tracks;
   }
+
+  async getRecommendations(trackId?: string, artistName?: string, limit = 10): Promise<TrackSummary[]> {
+    try {
+      let query = "top hindi bollywood hit songs official";
+      if (artistName && artistName.trim().length > 0) {
+        // Clean artist name to search for other hits by this artist
+        const cleanArtistName = artistName.replace(/&.*/, "").replace(/ft\..*/i, "").trim();
+        query = `${cleanArtistName} hit songs official`;
+      }
+
+      const searchRes = await this.search(query, limit + 5);
+      const filtered = searchRes.tracks.filter((t) => t.id !== trackId);
+
+      if (filtered.length >= limit) {
+        return filtered.slice(0, limit);
+      }
+
+      // Mix in curated hits that aren't already included
+      const combined = [
+        ...filtered,
+        ...CURATED_GENUINE_HITS.filter((t) => t.id !== trackId && !filtered.some((f) => f.id === t.id)),
+      ];
+      return combined.slice(0, limit);
+    } catch {
+      return CURATED_GENUINE_HITS.filter((t) => t.id !== trackId).slice(0, limit);
+    }
+  }
 }
 
 export const genuineSongService = new GenuineSongService();

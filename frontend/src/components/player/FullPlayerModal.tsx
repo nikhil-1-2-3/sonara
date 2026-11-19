@@ -14,7 +14,8 @@ import {
   ListMusic, 
   FileText,
   Radio,
-  Share2
+  Share2,
+  Sparkles
 } from "lucide-react";
 import { usePlayerStore } from "../../stores/playerStore.js";
 import { modalVariants } from "../../animations/motion.js";
@@ -37,6 +38,7 @@ export const FullPlayerModal: React.FC = () => {
     isMuted,
     isShuffle,
     isRepeat,
+    isAutoplay,
     isFullPlayerOpen,
     togglePlay,
     nextTrack,
@@ -46,6 +48,7 @@ export const FullPlayerModal: React.FC = () => {
     toggleMute,
     toggleShuffle,
     toggleRepeat,
+    toggleAutoplay,
     setFullPlayerOpen,
     playTrack,
   } = usePlayerStore();
@@ -131,7 +134,27 @@ export const FullPlayerModal: React.FC = () => {
           <div className="w-full max-w-lg flex flex-col justify-center">
             {activeTab === "queue" ? (
               <div className="bg-charcoal/80 border border-gold-antique/20 rounded-2xl p-6 h-96 overflow-y-auto">
-                <h3 className="font-editorial text-lg text-gold-champagne mb-4">Up Next ({queue.length})</h3>
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="font-editorial text-lg text-gold-champagne">Up Next ({queue.length})</h3>
+                  <button
+                    onClick={toggleAutoplay}
+                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono border transition-all ${
+                      isAutoplay
+                        ? "bg-bronze border-gold-antique text-gold-champagne shadow-sm"
+                        : "border-white/10 text-sonora-muted hover:text-gold-warm"
+                    }`}
+                    title="Toggle Continuous Autoplay"
+                  >
+                    <Sparkles className={`w-3.5 h-3.5 ${isAutoplay ? "text-gold-champagne" : "text-sonora-muted"}`} />
+                    <span>AUTOPLAY {isAutoplay ? "ON" : "OFF"}</span>
+                  </button>
+                </div>
+                {isAutoplay && (
+                  <p className="text-[11px] text-sonora-muted mb-4 flex items-center gap-1.5 font-sans">
+                    <span className="w-1.5 h-1.5 rounded-full bg-gold-antique animate-pulse" />
+                    Continuous Radio Active • Similar studio recordings auto-queue when this list finishes.
+                  </p>
+                )}
                 <div className="space-y-2">
                   {queue.map((t, idx) => (
                     <div
@@ -156,9 +179,23 @@ export const FullPlayerModal: React.FC = () => {
             ) : (
               <div>
                 <div className="mb-8">
-                  <span className="px-3 py-1 rounded-full text-xs font-mono tracking-widest bg-bronze/80 text-gold-champagne border border-gold-antique/20 mb-3 inline-block">
-                    {currentTrack.licenseType.toUpperCase()}
-                  </span>
+                  <div className="flex items-center gap-3 mb-3">
+                    <span className="px-3 py-1 rounded-full text-xs font-mono tracking-widest bg-bronze/80 text-gold-champagne border border-gold-antique/20 inline-block">
+                      {currentTrack.licenseType.toUpperCase()}
+                    </span>
+                    <button
+                      onClick={toggleAutoplay}
+                      className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono border transition-all ${
+                        isAutoplay
+                          ? "bg-bronze border-gold-antique text-gold-champagne shadow-sm"
+                          : "border-white/10 text-sonora-muted hover:text-gold-warm"
+                      }`}
+                      title="Continuous Autoplay: When current track finishes, the next track plays automatically"
+                    >
+                      <Sparkles className={`w-3.5 h-3.5 ${isAutoplay ? "text-gold-champagne" : "text-sonora-muted"}`} />
+                      <span>AUTOPLAY {isAutoplay ? "ON" : "OFF"}</span>
+                    </button>
+                  </div>
                   <h1 className="font-editorial text-3xl md:text-5xl font-bold text-gold-warm mb-3 tracking-tight">
                     {currentTrack.title}
                   </h1>

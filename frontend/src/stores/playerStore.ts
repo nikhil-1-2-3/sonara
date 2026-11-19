@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { TrackSummary, AudioQuality, RightsType } from "@sonora/contracts";
 import { ytAudio } from "../services/youtubeAudioEngine.js";
+import { api } from "../services/api.js";
 
 const DEFAULT_INITIAL_TRACK: TrackSummary = {
   id: "BddP6PYo2gs", // Kesariya - Brahmastra
@@ -35,6 +36,7 @@ interface PlayerState {
   isMuted: boolean;
   isShuffle: boolean;
   isRepeat: boolean;
+  isAutoplay: boolean;
   isFullPlayerOpen: boolean;
   audioElement: HTMLAudioElement | null;
 
@@ -47,10 +49,12 @@ interface PlayerState {
   seek: (seconds: number) => void;
   nextTrack: () => void;
   prevTrack: () => void;
+  handleTrackEnded: () => void;
   setVolume: (volume: number) => void;
   toggleMute: () => void;
   toggleShuffle: () => void;
   toggleRepeat: () => void;
+  toggleAutoplay: () => void;
   setFullPlayerOpen: (open: boolean) => void;
   addToQueue: (track: TrackSummary) => void;
 }
@@ -67,6 +71,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   isMuted: false,
   isShuffle: false,
   isRepeat: false,
+  isAutoplay: true,
   isFullPlayerOpen: false,
   audioElement: null,
 
@@ -78,12 +83,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     });
     ytAudio.onStateChange((playing, isEnded) => {
       if (isEnded) {
-        if (get().isRepeat) {
-          ytAudio.seek(0);
-          ytAudio.resume();
-        } else {
-          get().nextTrack();
-        }
+        get().handleTrackEnded();
       } else {
         set({ isPlaying: playing, isLoading: false });
       }
@@ -100,12 +100,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     };
 
     audio.onended = () => {
-      if (get().isRepeat) {
-        audio.currentTime = 0;
-        audio.play().catch(() => {});
-      } else {
-        get().nextTrack();
-      }
+      get().handleTrackEnded();
     };
 
     audio.onplay = () => set({ isPlaying: true, isLoading: false });
@@ -226,21 +221,110 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     set({ currentTime: seconds });
   },
 
-  nextTrack: () => {
-    const { queue, currentIndex, isShuffle } = get();
+  handleTrackEnded: async () => {
+    const { isRepeat, isAutoplay, isShuffle, queue, currentIndex, currentTrack } = get();
+
+    // 1. Single Track Repeat Mode
+    if (isRepeat && currentTrack) {
+      if (isYouTubeTrack(currentTrack)) {
+        ytAudio.seek(0);
+        ytAudio.resume();
+      } else {
+        const audio = get().audioElement;
+        if (audio) {
+          audio.currentTime = 0;
+          audio.play().catch(() => {});
+        }
+      }
+      set({ currentTime: 0, isPlaying: true });
+      return;
+    }
+
+    // 2. Play next in queue if shuffle is active and queue has multiple tracks
+    if (isShuffle && queue.length > 1) {
+      let nextIndex = Math.floor(Math.random() * queue.length);
+      while (nextIndex === currentIndex && queue.length > 1) {
+        nextIndex = Math.floor(Math.random() * queue.length);
+      }
+      get().playTrack(queue[nextIndex], queue);
+      return;
+    }
+
+    // 3. Normal queue progression
+    if (currentIndex + 1 < queue.length) {
+      get().playTrack(queue[currentIndex + 1], queue);
+      return;
+    }
+
+    // 4. Reached end of queue! If Autoplay is ON (default true), dynamically fetch & queue similar tracks
+    if (isAutoplay && currentTrack) {
+      try {
+        set({ isLoading: true });
+        const recommendations = await api.getRecommendations(currentTrack.id, currentTrack.artistName);
+        const existingIds = new Set(queue.map(t => t.id));
+        const freshTracks = recommendations.filter(t => !existingIds.has(t.id));
+
+        if (freshTracks.length > 0) {
+          const updatedQueue = [...queue, ...freshTracks];
+          const nextTrackToPlay = freshTracks[0];
+          set({ queue: updatedQueue });
+          get().playTrack(nextTrackToPlay, updatedQueue);
+          return;
+        }
+      } catch (err) {
+        console.warn("[Autoplay Discovery Error]", err);
+      }
+    }
+
+    // 5. Fallback loop if Autoplay is ON but no new recommendations
+    if (isAutoplay && queue.length > 0) {
+      get().playTrack(queue[0], queue);
+      return;
+    }
+
+    // If Autoplay is OFF, halt playback at queue end
+    set({ isPlaying: false, currentTime: 0 });
+  },
+
+  nextTrack: async () => {
+    const { queue, currentIndex, isShuffle, isAutoplay, currentTrack } = get();
     if (queue.length === 0) return;
 
-    let nextIndex = currentIndex + 1;
-    if (isShuffle) {
-      nextIndex = Math.floor(Math.random() * queue.length);
-    } else if (nextIndex >= queue.length) {
-      nextIndex = 0; // loop back
+    if (isShuffle && queue.length > 1) {
+      let nextIndex = Math.floor(Math.random() * queue.length);
+      while (nextIndex === currentIndex && queue.length > 1) {
+        nextIndex = Math.floor(Math.random() * queue.length);
+      }
+      get().playTrack(queue[nextIndex], queue);
+      return;
     }
 
-    const next = queue[nextIndex];
-    if (next) {
-      get().playTrack(next, queue);
+    if (currentIndex + 1 < queue.length) {
+      get().playTrack(queue[currentIndex + 1], queue);
+      return;
     }
+
+    // At end of queue - dynamically discover next if Autoplay is active
+    if (isAutoplay && currentTrack) {
+      try {
+        set({ isLoading: true });
+        const recommendations = await api.getRecommendations(currentTrack.id, currentTrack.artistName);
+        const existingIds = new Set(queue.map(t => t.id));
+        const freshTracks = recommendations.filter(t => !existingIds.has(t.id));
+
+        if (freshTracks.length > 0) {
+          const updatedQueue = [...queue, ...freshTracks];
+          set({ queue: updatedQueue });
+          get().playTrack(freshTracks[0], updatedQueue);
+          return;
+        }
+      } catch (err) {
+        console.warn("[NextTrack Autoplay Error]", err);
+      }
+    }
+
+    // Default loop to beginning of queue
+    get().playTrack(queue[0], queue);
   },
 
   prevTrack: () => {
@@ -288,6 +372,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
 
   toggleShuffle: () => set(state => ({ isShuffle: !state.isShuffle })),
   toggleRepeat: () => set(state => ({ isRepeat: !state.isRepeat })),
+  toggleAutoplay: () => set(state => ({ isAutoplay: !state.isAutoplay })),
   setFullPlayerOpen: (open: boolean) => set({ isFullPlayerOpen: open }),
 
   addToQueue: (track: TrackSummary) => {

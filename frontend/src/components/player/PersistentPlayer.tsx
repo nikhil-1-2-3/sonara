@@ -10,7 +10,8 @@ import {
   Repeat, 
   Maximize2,
   Heart,
-  ListMusic
+  ListMusic,
+  Sparkles
 } from "lucide-react";
 import { usePlayerStore } from "../../stores/playerStore.js";
 import { api } from "../../services/api.js";
@@ -32,6 +33,7 @@ export const PersistentPlayer: React.FC = () => {
     isMuted,
     isShuffle,
     isRepeat,
+    isAutoplay,
     togglePlay,
     nextTrack,
     prevTrack,
@@ -40,6 +42,7 @@ export const PersistentPlayer: React.FC = () => {
     toggleMute,
     toggleShuffle,
     toggleRepeat,
+    toggleAutoplay,
     setFullPlayerOpen,
   } = usePlayerStore();
 
@@ -145,6 +148,19 @@ export const PersistentPlayer: React.FC = () => {
             title="Repeat"
           >
             <Repeat className="w-3.5 h-3.5" />
+          </button>
+
+          <button
+            onClick={toggleAutoplay}
+            className={`px-2 py-0.5 rounded-full text-[10px] font-mono tracking-wider transition-all hidden sm:flex items-center gap-1 border ${
+              isAutoplay
+                ? "bg-bronze border-gold-antique text-gold-champagne shadow-sm"
+                : "border-white/10 text-sonora-muted hover:text-gold-warm"
+            }`}
+            title={isAutoplay ? "Auto-Next Song: ON" : "Auto-Next Song: OFF"}
+          >
+            <Sparkles className={`w-3 h-3 ${isAutoplay ? "text-gold-champagne" : "text-sonora-muted"}`} />
+            <span>AUTO</span>
           </button>
         </div>
 

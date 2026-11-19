@@ -5,6 +5,7 @@ const router = Router();
 
 router.get("/discover", (req, res) => musicController.getDiscover(req, res));
 router.get("/search", (req, res) => musicController.search(req, res));
+router.get("/recommendations", (req, res) => musicController.getRecommendations(req, res));
 router.get("/tracks/:id", (req, res) => musicController.getTrackById(req, res));
 router.get("/artists/:id", (req, res) => musicController.getArtistById(req, res));
 router.get("/albums/:id", (req, res) => musicController.getAlbumById(req, res));

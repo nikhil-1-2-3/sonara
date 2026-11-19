@@ -113,6 +113,13 @@ class ApiService {
     return this.request(`/music/tracks/${id}`);
   }
 
+  async getRecommendations(trackId?: string, artistName?: string): Promise<TrackSummary[]> {
+    const params = new URLSearchParams();
+    if (trackId) params.append("trackId", trackId);
+    if (artistName) params.append("artistName", artistName);
+    return this.request(`/music/recommendations?${params.toString()}`);
+  }
+
   async getTracksByMood(moodId: string): Promise<TrackSummary[]> {
     return this.request(`/music/moods/${moodId}/tracks`);
   }

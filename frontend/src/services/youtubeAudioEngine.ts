@@ -11,6 +11,10 @@ class YouTubeAudioEngine {
   private isReady = false;
   private timer: any = null;
   private pendingVideoId: string | null = null;
+  private currentVideoId: string | null = null;
+  private hasTriggeredEnded = false;
+  private isTransitioning = false;
+  private currentVolume = 85;
   private onTimeUpdateCallback: ((current: number, total: number) => void) | null = null;
   private onStateChangeCallback: ((isPlaying: boolean, isEnded: boolean) => void) | null = null;
 
@@ -66,6 +70,9 @@ class YouTubeAudioEngine {
       events: {
         onReady: () => {
           this.isReady = true;
+          if (this.player.setVolume) {
+            this.player.setVolume(this.currentVolume);
+          }
           if (this.pendingVideoId) {
             this.play(this.pendingVideoId);
             this.pendingVideoId = null;
@@ -75,20 +82,39 @@ class YouTubeAudioEngine {
           // YT.PlayerState: -1 unstarted, 0 ended, 1 playing, 2 paused, 3 buffering, 5 video cued
           if (event.data === 1) {
             // Playing
+            this.isTransitioning = false;
+            this.hasTriggeredEnded = false;
             this.startTimer();
             if (this.onStateChangeCallback) this.onStateChangeCallback(true, false);
+          } else if (event.data === 3) {
+            // Buffering
+            this.isTransitioning = true;
           } else if (event.data === 2) {
             // Paused
             this.stopTimer();
-            if (this.onStateChangeCallback) this.onStateChangeCallback(false, false);
+            // Ignore paused events fired as part of switching videos
+            if (!this.isTransitioning && this.onStateChangeCallback) {
+              this.onStateChangeCallback(false, false);
+            }
           } else if (event.data === 0) {
             // Ended
-            this.stopTimer();
-            if (this.onStateChangeCallback) this.onStateChangeCallback(false, true);
+            if (!this.hasTriggeredEnded) {
+              this.hasTriggeredEnded = true;
+              this.stopTimer();
+              if (this.onStateChangeCallback) this.onStateChangeCallback(false, true);
+            }
           }
         },
         onError: (err: any) => {
           console.warn("[YouTube Audio Engine Error]", err);
+          // If a video fails to play (e.g. embed restricted), trigger ended to auto-skip to next
+          if (!this.hasTriggeredEnded) {
+            this.hasTriggeredEnded = true;
+            this.stopTimer();
+            if (this.onStateChangeCallback) {
+              this.onStateChangeCallback(false, true);
+            }
+          }
         },
       },
     });
@@ -103,6 +129,15 @@ class YouTubeAudioEngine {
         if (this.onTimeUpdateCallback) {
           this.onTimeUpdateCallback(cur, dur);
         }
+
+        // Dual End Detection: If song reaches within 0.5s of total duration, trigger completion
+        if (dur > 5 && cur >= dur - 0.5 && !this.hasTriggeredEnded) {
+          this.hasTriggeredEnded = true;
+          this.stopTimer();
+          if (this.onStateChangeCallback) {
+            this.onStateChangeCallback(false, true);
+          }
+        }
       }
     }, 250);
   }
@@ -116,36 +151,55 @@ class YouTubeAudioEngine {
 
   play(videoId: string) {
     this.init();
+    this.currentVideoId = videoId;
+    this.hasTriggeredEnded = false;
+    this.isTransitioning = true;
 
     if (!this.isReady || !this.player || !this.player.loadVideoById) {
       this.pendingVideoId = videoId;
       return;
     }
 
-    try {
-      this.player.loadVideoById({
-        videoId,
-        startSeconds: 0,
-      });
-      this.player.playVideo();
-    } catch (err) {
-      console.warn("[YouTube Play Error]", err);
-    }
+    // Small timeout ensures YouTube player state transition doesn't conflict
+    setTimeout(() => {
+      try {
+        if (this.player && this.player.loadVideoById) {
+          this.player.loadVideoById({
+            videoId,
+            startSeconds: 0,
+          });
+          if (this.player.unMute) {
+            this.player.unMute();
+          }
+          if (this.player.setVolume) {
+            this.player.setVolume(this.currentVolume);
+          }
+          if (this.player.playVideo) {
+            this.player.playVideo();
+          }
+        }
+      } catch (err) {
+        console.warn("[YouTube Play Error]", err);
+      }
+    }, 50);
   }
 
   pause() {
+    this.isTransitioning = false;
     if (this.player && this.player.pauseVideo) {
       this.player.pauseVideo();
     }
   }
 
   resume() {
+    this.isTransitioning = false;
     if (this.player && this.player.playVideo) {
       this.player.playVideo();
     }
   }
 
   seek(seconds: number) {
+    this.hasTriggeredEnded = false;
     if (this.player && this.player.seekTo) {
       this.player.seekTo(seconds, true);
     }
@@ -153,15 +207,19 @@ class YouTubeAudioEngine {
 
   setVolume(vol: number) {
     // vol is 0 to 1, YouTube takes 0 to 100
+    this.currentVolume = Math.round(vol * 100);
     if (this.player && this.player.setVolume) {
-      this.player.setVolume(Math.round(vol * 100));
+      this.player.setVolume(this.currentVolume);
     }
   }
 
   setMute(mute: boolean) {
     if (this.player) {
       if (mute && this.player.mute) this.player.mute();
-      else if (!mute && this.player.unMute) this.player.unMute();
+      else if (!mute && this.player.unMute) {
+        this.player.unMute();
+        this.player.setVolume(this.currentVolume);
+      }
     }
   }
 
