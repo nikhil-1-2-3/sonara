@@ -1,0 +1,36 @@
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+
+COPY package.json tsconfig.base.json ./
+COPY packages/contracts ./packages/contracts
+COPY services/auth-service ./services/auth-service
+
+RUN npm install
+RUN npm run build --workspace=@sonora/contracts
+RUN npm run build --workspace=@sonora/auth-service
+
+FROM node:20-alpine AS runner
+
+WORKDIR /app
+ENV NODE_ENV=production
+
+RUN apk add --no-cache wget
+
+COPY package.json ./
+COPY packages/contracts/package.json ./packages/contracts/package.json
+COPY packages/contracts/dist ./packages/contracts/dist
+COPY services/auth-service/package.json ./services/auth-service/package.json
+COPY services/auth-service/dist ./services/auth-service/dist
+COPY services/auth-service/migrations ./services/auth-service/migrations
+
+RUN npm install --omit=dev --workspace=@sonora/contracts --workspace=@sonora/auth-service
+
+USER node
+
+EXPOSE 4001
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+  CMD wget --spider -q http://localhost:4001/health || exit 1
+
+CMD ["node", "services/auth-service/dist/index.js"]

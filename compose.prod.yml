@@ -1,0 +1,275 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: sonora_mysql_prod
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_root_password
+      MYSQL_DATABASE: sonora_auth_db
+    volumes:
+      - mysql_prod_data:/var/lib/mysql
+      - ./docker/mysql-init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - sonora_internal
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2048M
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: sonora_redis_prod
+    restart: always
+    volumes:
+      - redis_prod_data:/data
+    networks:
+      - sonora_internal
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  rabbitmq:
+    image: rabbitmq:3-alpine
+    container_name: sonora_rabbitmq_prod
+    restart: always
+    environment:
+      RABBITMQ_DEFAULT_USER: sonora_broker
+      RABBITMQ_DEFAULT_PASS_FILE: /run/secrets/rmq_password
+    volumes:
+      - rabbitmq_prod_data:/var/lib/rabbitmq
+    networks:
+      - sonora_internal
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1024M
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: services/api-gateway/Dockerfile
+    container_name: sonora_gateway_prod
+    restart: always
+    environment:
+      NODE_ENV: production
+      PORT: 8080
+      PUBLIC_WEB_URL: https://sonoramusic.app
+      AUTH_SVC_URL: http://auth-service:4001
+      USER_SVC_URL: http://user-service:4002
+      MUSIC_SVC_URL: http://music-service:4003
+      PLAYLIST_SVC_URL: http://playlist-service:4004
+      STREAMING_SVC_URL: http://streaming-service:4005
+      TOGETHER_SVC_URL: http://together-service:4006
+      SOCIAL_SVC_URL: http://social-service:4007
+      ARTIST_SVC_URL: http://artist-service:4008
+    ports:
+      - "8080:8080"
+    networks:
+      - sonora_public
+      - sonora_internal
+    depends_on:
+      - mysql
+      - redis
+      - rabbitmq
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: services/auth-service/Dockerfile
+    restart: always
+    environment:
+      NODE_ENV: production
+      PORT: 4001
+      DOCKER_CONTAINER: "true"
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: sonora_auth_user
+      MYSQL_DATABASE: sonora_auth_db
+      RABBITMQ_URL: amqp://sonora_broker@rabbitmq:5672
+    networks:
+      - sonora_internal
+    depends_on:
+      - mysql
+
+  user-service:
+    build:
+      context: .
+      dockerfile: services/user-service/Dockerfile
+    restart: always
+    environment:
+      NODE_ENV: production
+      PORT: 4002
+      DOCKER_CONTAINER: "true"
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: sonora_user_user
+      MYSQL_DATABASE: sonora_user_db
+      RABBITMQ_URL: amqp://sonora_broker@rabbitmq:5672
+    networks:
+      - sonora_internal
+    depends_on:
+      - mysql
+
+  music-service:
+    build:
+      context: .
+      dockerfile: services/music-service/Dockerfile
+    restart: always
+    environment:
+      NODE_ENV: production
+      PORT: 4003
+      DOCKER_CONTAINER: "true"
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: sonora_music_user
+      MYSQL_DATABASE: sonora_music_db
+      RABBITMQ_URL: amqp://sonora_broker@rabbitmq:5672
+    networks:
+      - sonora_internal
+    depends_on:
+      - mysql
+
+  playlist-service:
+    build:
+      context: .
+      dockerfile: services/playlist-service/Dockerfile
+    restart: always
+    environment:
+      NODE_ENV: production
+      PORT: 4004
+      DOCKER_CONTAINER: "true"
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: sonora_playlist_user
+      MYSQL_DATABASE: sonora_playlist_db
+      MUSIC_SVC_URL: http://music-service:4003
+      RABBITMQ_URL: amqp://sonora_broker@rabbitmq:5672
+    networks:
+      - sonora_internal
+    depends_on:
+      - mysql
+
+  streaming-service:
+    build:
+      context: .
+      dockerfile: services/streaming-service/Dockerfile
+    restart: always
+    environment:
+      NODE_ENV: production
+      PORT: 4005
+      MUSIC_SVC_URL: http://music-service:4003
+    networks:
+      - sonora_internal
+    depends_on:
+      - music-service
+
+  together-service:
+    build:
+      context: .
+      dockerfile: services/together-service/Dockerfile
+    restart: always
+    environment:
+      NODE_ENV: production
+      PORT: 4006
+      DOCKER_CONTAINER: "true"
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: sonora_together_user
+      MYSQL_DATABASE: sonora_together_db
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    ports:
+      - "4006:4006"
+    networks:
+      - sonora_public
+      - sonora_internal
+    depends_on:
+      - mysql
+      - redis
+
+  social-service:
+    build:
+      context: .
+      dockerfile: services/social-service/Dockerfile
+    restart: always
+    environment:
+      NODE_ENV: production
+      PORT: 4007
+      DOCKER_CONTAINER: "true"
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: sonora_social_user
+      MYSQL_DATABASE: sonora_social_db
+      RABBITMQ_URL: amqp://sonora_broker@rabbitmq:5672
+    networks:
+      - sonora_internal
+    depends_on:
+      - mysql
+
+  artist-service:
+    build:
+      context: .
+      dockerfile: services/artist-service/Dockerfile
+    restart: always
+    environment:
+      NODE_ENV: production
+      PORT: 4008
+      DOCKER_CONTAINER: "true"
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: sonora_artist_user
+      MYSQL_DATABASE: sonora_artist_db
+      RABBITMQ_URL: amqp://sonora_broker@rabbitmq:5672
+    networks:
+      - sonora_internal
+    depends_on:
+      - mysql
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: sonora_frontend_prod
+    restart: always
+    ports:
+      - "80:80"
+    networks:
+      - sonora_public
+    depends_on:
+      - api-gateway
+
+networks:
+  sonora_public:
+    name: sonora_public_prod
+    driver: bridge
+  sonora_internal:
+    name: sonora_internal_prod
+    internal: true
+    driver: bridge
+
+volumes:
+  mysql_prod_data:
+    name: sonora_mysql_prod_data
+  redis_prod_data:
+    name: sonora_redis_prod_data
+  rabbitmq_prod_data:
+    name: sonora_rabbitmq_prod_data

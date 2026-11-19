@@ -1,0 +1,33 @@
+{
+  "name": "sonora-platform",
+  "version": "1.0.0",
+  "description": "SONORA — Premium, modern, social music streaming and discovery ecosystem",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "services/*",
+    "frontend"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f",
+    "docker:ps": "docker compose ps"
+  },
+  "keywords": [
+    "music",
+    "streaming",
+    "microservices",
+    "react",
+    "typescript",
+    "mysql",
+    "redis",
+    "rabbitmq",
+    "socketio"
+  ],
+  "author": "SONORA Engineering",
+  "license": "UNLICENSED"
+}
