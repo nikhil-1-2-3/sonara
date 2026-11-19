@@ -114,3 +114,4 @@ export const KineticMarqueeRibbon: React.FC<KineticMarqueeRibbonProps> = ({ trac
     </div>
   );
 };
+

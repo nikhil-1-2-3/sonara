@@ -11,11 +11,12 @@ import { usePlayerStore } from "../../stores/playerStore.js";
 
 export const AppShell: React.FC = () => {
   const { checkAuth } = useAuthStore();
-  const { initAudio } = usePlayerStore();
+  const { initAudio, restorePlayback } = usePlayerStore();
 
   useEffect(() => {
     checkAuth();
     initAudio();
+    restorePlayback();
   }, []);
 
   return (

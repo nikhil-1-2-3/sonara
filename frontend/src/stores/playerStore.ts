@@ -3,6 +3,41 @@ import { TrackSummary, AudioQuality, RightsType } from "@sonora/contracts";
 import { ytAudio } from "../services/youtubeAudioEngine.js";
 import { api } from "../services/api.js";
 
+const STORAGE_KEY = "sonora_player_persistence_v2";
+
+interface PersistedState {
+  currentTrack: TrackSummary | null;
+  queue: TrackSummary[];
+  currentIndex: number;
+  currentTime: number;
+  duration: number;
+  volume: number;
+  isPlaying: boolean;
+  isAutoplay: boolean;
+  isShuffle: boolean;
+  isRepeat: boolean;
+}
+
+function loadPersistedState(): PersistedState | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
+function savePersistedState(data: Partial<PersistedState>) {
+  if (typeof window === "undefined") return;
+  try {
+    const prev = loadPersistedState() || ({} as PersistedState);
+    const updated = { ...prev, ...data };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+  } catch {}
+}
+
 const DEFAULT_INITIAL_TRACK: TrackSummary = {
   id: "BddP6PYo2gs", // Kesariya - Brahmastra
   title: "Kesariya",
@@ -15,6 +50,8 @@ const DEFAULT_INITIAL_TRACK: TrackSummary = {
   audioQuality: AudioQuality.LOSSLESS,
   licenseType: RightsType.EXCLUSIVE_LICENSE,
 };
+
+const initialSaved = loadPersistedState();
 
 function isYouTubeTrack(track: TrackSummary): boolean {
   if (track.audioUrl && (track.audioUrl.includes("youtube.com") || track.audioUrl.includes("youtu.be"))) {
@@ -42,7 +79,8 @@ interface PlayerState {
 
   // Actions
   initAudio: () => void;
-  playTrack: (track: TrackSummary, newQueue?: TrackSummary[]) => void;
+  restorePlayback: () => void;
+  playTrack: (track: TrackSummary, newQueue?: TrackSummary[], startSeconds?: number) => void;
   togglePlay: () => void;
   pause: () => void;
   resume: () => void;
@@ -60,18 +98,18 @@ interface PlayerState {
 }
 
 export const usePlayerStore = create<PlayerState>((set, get) => ({
-  currentTrack: DEFAULT_INITIAL_TRACK,
-  queue: [DEFAULT_INITIAL_TRACK],
-  currentIndex: 0,
+  currentTrack: initialSaved?.currentTrack || DEFAULT_INITIAL_TRACK,
+  queue: initialSaved?.queue && initialSaved.queue.length > 0 ? initialSaved.queue : [initialSaved?.currentTrack || DEFAULT_INITIAL_TRACK],
+  currentIndex: initialSaved?.currentIndex || 0,
   isPlaying: false,
   isLoading: false,
-  currentTime: 0,
-  duration: 268,
-  volume: 0.85,
+  currentTime: initialSaved?.currentTime || 0,
+  duration: initialSaved?.duration || (initialSaved?.currentTrack?.durationSeconds || 268),
+  volume: initialSaved?.volume ?? 0.85,
   isMuted: false,
-  isShuffle: false,
-  isRepeat: false,
-  isAutoplay: true,
+  isShuffle: initialSaved?.isShuffle ?? false,
+  isRepeat: initialSaved?.isRepeat ?? false,
+  isAutoplay: initialSaved?.isAutoplay ?? true,
   isFullPlayerOpen: false,
   audioElement: null,
 
@@ -80,14 +118,49 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     ytAudio.init();
     ytAudio.onTimeUpdate((current, total) => {
       set({ currentTime: current, duration: total || get().duration });
+
+      // Periodically persist state so refresh never loses the playback position
+      savePersistedState({
+        currentTrack: get().currentTrack,
+        queue: get().queue,
+        currentIndex: get().currentIndex,
+        currentTime: current,
+        duration: total || get().duration,
+        volume: get().volume,
+        isPlaying: get().isPlaying,
+        isAutoplay: get().isAutoplay,
+        isShuffle: get().isShuffle,
+        isRepeat: get().isRepeat,
+      });
     });
+
     ytAudio.onStateChange((playing, isEnded) => {
       if (isEnded) {
         get().handleTrackEnded();
       } else {
         set({ isPlaying: playing, isLoading: false });
+        savePersistedState({ isPlaying: playing });
       }
     });
+
+    // Window beforeunload listener captures the exact current playback position
+    if (typeof window !== "undefined" && !(window as any)._sonoraUnloadAttached) {
+      (window as any)._sonoraUnloadAttached = true;
+      window.addEventListener("beforeunload", () => {
+        savePersistedState({
+          currentTrack: get().currentTrack,
+          queue: get().queue,
+          currentIndex: get().currentIndex,
+          currentTime: get().currentTime,
+          duration: get().duration,
+          volume: get().volume,
+          isPlaying: get().isPlaying,
+          isAutoplay: get().isAutoplay,
+          isShuffle: get().isShuffle,
+          isRepeat: get().isRepeat,
+        });
+      });
+    }
 
     if (get().audioElement) return;
 
@@ -103,13 +176,45 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       get().handleTrackEnded();
     };
 
-    audio.onplay = () => set({ isPlaying: true, isLoading: false });
-    audio.onpause = () => set({ isPlaying: false });
+    audio.onplay = () => {
+      set({ isPlaying: true, isLoading: false });
+      savePersistedState({ isPlaying: true });
+    };
+    audio.onpause = () => {
+      set({ isPlaying: false });
+      savePersistedState({ isPlaying: false });
+    };
 
     set({ audioElement: audio });
   },
 
-  playTrack: (track: TrackSummary, newQueue?: TrackSummary[]) => {
+  restorePlayback: () => {
+    const saved = loadPersistedState();
+    if (!saved || !saved.currentTrack || !saved.isPlaying) return;
+
+    const track = saved.currentTrack;
+    const startSec = Math.max(0, Math.floor(saved.currentTime || 0));
+
+    // Restore state and resume audio right from the exact second
+    get().playTrack(track, saved.queue, startSec);
+
+    // In case browser policy blocked autoplay on refresh, resume on first user interaction
+    const handleFirstInteraction = () => {
+      if (!get().isPlaying && isYouTubeTrack(track)) {
+        ytAudio.play(track.id, get().currentTime || startSec);
+        set({ isPlaying: true });
+      }
+      window.removeEventListener("click", handleFirstInteraction);
+      window.removeEventListener("touchstart", handleFirstInteraction);
+      window.removeEventListener("keydown", handleFirstInteraction);
+    };
+
+    window.addEventListener("click", handleFirstInteraction, { once: true });
+    window.addEventListener("touchstart", handleFirstInteraction, { once: true });
+    window.addEventListener("keydown", handleFirstInteraction, { once: true });
+  },
+
+  playTrack: (track: TrackSummary, newQueue?: TrackSummary[], startSeconds = 0) => {
     get().initAudio();
 
     const queue = newQueue && newQueue.length > 0 ? newQueue : (get().queue.length > 0 ? get().queue : [track]);
@@ -121,7 +226,16 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       currentIndex: index >= 0 ? index : 0,
       isPlaying: true,
       isLoading: true,
-      currentTime: 0,
+      currentTime: startSeconds,
+      duration: track.durationSeconds || 0,
+    });
+
+    savePersistedState({
+      currentTrack: track,
+      queue,
+      currentIndex: index >= 0 ? index : 0,
+      isPlaying: true,
+      currentTime: startSeconds,
       duration: track.durationSeconds || 0,
     });
 
@@ -131,7 +245,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       const audio = get().audioElement;
       if (audio) audio.pause();
 
-      ytAudio.play(track.id);
+      ytAudio.play(track.id, startSeconds);
     } else {
       // Standard MP3 audio
       ytAudio.pause();
@@ -140,7 +254,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       if (audio) {
         const streamUrl = track.audioUrl || `/api/v1/streaming/stream/${track.id}`;
         audio.src = streamUrl;
-        audio.currentTime = 0;
+        audio.currentTime = startSeconds;
         audio.play().catch((err) => {
           console.warn("[HTML5 Play Error]", err);
         });

@@ -11,6 +11,7 @@ class YouTubeAudioEngine {
   private isReady = false;
   private timer: any = null;
   private pendingVideoId: string | null = null;
+  private pendingStartSeconds = 0;
   private currentVideoId: string | null = null;
   private hasTriggeredEnded = false;
   private isTransitioning = false;
@@ -74,8 +75,9 @@ class YouTubeAudioEngine {
             this.player.setVolume(this.currentVolume);
           }
           if (this.pendingVideoId) {
-            this.play(this.pendingVideoId);
+            this.play(this.pendingVideoId, this.pendingStartSeconds || 0);
             this.pendingVideoId = null;
+            this.pendingStartSeconds = 0;
           }
         },
         onStateChange: (event: any) => {
@@ -149,7 +151,7 @@ class YouTubeAudioEngine {
     }
   }
 
-  play(videoId: string) {
+  play(videoId: string, startSeconds = 0) {
     this.init();
     this.currentVideoId = videoId;
     this.hasTriggeredEnded = false;
@@ -157,6 +159,7 @@ class YouTubeAudioEngine {
 
     if (!this.isReady || !this.player || !this.player.loadVideoById) {
       this.pendingVideoId = videoId;
+      this.pendingStartSeconds = startSeconds;
       return;
     }
 
@@ -166,7 +169,7 @@ class YouTubeAudioEngine {
         if (this.player && this.player.loadVideoById) {
           this.player.loadVideoById({
             videoId,
-            startSeconds: 0,
+            startSeconds: Math.max(0, Math.floor(startSeconds)),
           });
           if (this.player.unMute) {
             this.player.unMute();

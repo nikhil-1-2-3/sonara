@@ -146,3 +146,4 @@ export const FluidSoundCapsules: React.FC = () => {
     </div>
   );
 };
+
