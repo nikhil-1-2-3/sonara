@@ -36,8 +36,11 @@ const config: Config = {
         },
       },
       fontFamily: {
-        editorial: ["'Manrope'", "'Cinzel'", "serif"],
-        sans: ["'Inter'", "'Manrope'", "sans-serif"],
+        pepita: ["'Style Script'", "'Pepita Script'", "cursive"],
+        reporter: ["'Newsreader'", "'Reporter'", "'Reporter No. 2'", "'Playfair Display'", "serif"],
+        editorial: ["'Newsreader'", "'Syne'", "'Cinzel'", "serif"],
+        display: ["'Syne'", "'Newsreader'", "sans-serif"],
+        sans: ["'Plus Jakarta Sans'", "'Inter'", "sans-serif"],
       },
       boxShadow: {
         gold: "0 0 20px -3px rgba(198, 161, 91, 0.2)",
