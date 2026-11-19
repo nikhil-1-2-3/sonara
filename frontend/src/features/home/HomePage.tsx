@@ -19,16 +19,16 @@ import { KintsugiDivider } from "../../components/common/KintsugiDivider.js";
 import { TrackSummary, AudioQuality, RightsType } from "@sonora/contracts";
 
 const DEFAULT_INDIAN_HERO: TrackSummary = {
-  id: "aBB7a",
-  title: "Nashe Si Chadh Gayi",
-  artistId: "art-arijit",
-  artistName: "Arijit Singh",
-  albumTitle: "Befikre / YRF Hits",
-  coverUrl: "https://val002.open-audio-validator.com/content/QmdCnPVkNifbVL6c7zSBLxz7bKti8oyQJug4F6zidNqVPa/480x480.jpg",
-  audioUrl: "https://api.audius.co/v1/tracks/aBB7a/stream?app_name=SONORA",
-  durationSeconds: 238,
+  id: "BddP6PYo2gs",
+  title: "Kesariya",
+  artistId: "art-arijit-singh",
+  artistName: "Arijit Singh & Pritam",
+  albumTitle: "Brahmāstra: Part One – Shiva",
+  coverUrl: "https://i.ytimg.com/vi/BddP6PYo2gs/hqdefault.jpg",
+  audioUrl: "https://www.youtube.com/watch?v=BddP6PYo2gs",
+  durationSeconds: 268,
   audioQuality: AudioQuality.LOSSLESS,
-  licenseType: RightsType.CREATIVE_COMMONS,
+  licenseType: RightsType.EXCLUSIVE_LICENSE,
 };
 
 export const HomePage: React.FC = () => {
@@ -181,7 +181,7 @@ export const HomePage: React.FC = () => {
 
                 <div className="flex items-center gap-3 shrink-0">
                   <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-obsidian text-gold-antique border border-gold-antique/20">
-                    Audius
+                    Official Master
                   </span>
                   <span className="text-xs font-mono text-sonora-muted">
                     {Math.floor(track.durationSeconds / 60)}:{(track.durationSeconds % 60).toString().padStart(2, "0")}

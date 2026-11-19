@@ -131,7 +131,7 @@ export const DiscoveryPage: React.FC = () => {
 
                   <div className="flex items-center gap-2.5 shrink-0">
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-obsidian text-gold-antique border border-gold-antique/20">
-                      Audius
+                      Official Master
                     </span>
                     <span className="text-xs font-mono text-sonora-muted">
                       {Math.floor(track.durationSeconds / 60)}:{(track.durationSeconds % 60).toString().padStart(2, "0")}

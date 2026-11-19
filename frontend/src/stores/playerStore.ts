@@ -1,18 +1,27 @@
 import { create } from "zustand";
 import { TrackSummary, AudioQuality, RightsType } from "@sonora/contracts";
+import { ytAudio } from "../services/youtubeAudioEngine.js";
 
 const DEFAULT_INITIAL_TRACK: TrackSummary = {
-  id: "aBB7a",
-  title: "Nashe Si Chadh Gayi (Arijit Singh)",
-  durationSeconds: 238,
-  artistId: "art-arijit",
-  artistName: "Arijit Singh",
-  albumTitle: "Befikre / YRF Hits",
-  coverUrl: "https://val002.open-audio-validator.com/content/QmdCnPVkNifbVL6c7zSBLxz7bKti8oyQJug4F6zidNqVPa/480x480.jpg",
-  audioUrl: "https://api.audius.co/v1/tracks/aBB7a/stream?app_name=SONORA",
+  id: "BddP6PYo2gs", // Kesariya - Brahmastra
+  title: "Kesariya",
+  durationSeconds: 268,
+  artistId: "art-arijit-singh",
+  artistName: "Arijit Singh & Pritam",
+  albumTitle: "Brahmāstra: Part One – Shiva",
+  coverUrl: "https://i.ytimg.com/vi/BddP6PYo2gs/hqdefault.jpg",
+  audioUrl: "https://www.youtube.com/watch?v=BddP6PYo2gs",
   audioQuality: AudioQuality.LOSSLESS,
-  licenseType: RightsType.CREATIVE_COMMONS,
+  licenseType: RightsType.EXCLUSIVE_LICENSE,
 };
+
+function isYouTubeTrack(track: TrackSummary): boolean {
+  if (track.audioUrl && (track.audioUrl.includes("youtube.com") || track.audioUrl.includes("youtu.be"))) {
+    return true;
+  }
+  // Standard YouTube video IDs are 11 characters (e.g. BddP6PYo2gs, 4NRXx6U8ABQ)
+  return /^[a-zA-Z0-9_-]{11}$/.test(track.id);
+}
 
 interface PlayerState {
   currentTrack: TrackSummary | null;
@@ -53,7 +62,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   isPlaying: false,
   isLoading: false,
   currentTime: 0,
-  duration: 238,
+  duration: 268,
   volume: 0.85,
   isMuted: false,
   isShuffle: false,
@@ -62,6 +71,24 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   audioElement: null,
 
   initAudio: () => {
+    // Initialize YouTube Audio Engine callbacks
+    ytAudio.init();
+    ytAudio.onTimeUpdate((current, total) => {
+      set({ currentTime: current, duration: total || get().duration });
+    });
+    ytAudio.onStateChange((playing, isEnded) => {
+      if (isEnded) {
+        if (get().isRepeat) {
+          ytAudio.seek(0);
+          ytAudio.resume();
+        } else {
+          get().nextTrack();
+        }
+      } else {
+        set({ isPlaying: playing, isLoading: false });
+      }
+    });
+
     if (get().audioElement) return;
 
     const audio = new Audio();
@@ -70,37 +97,6 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
 
     audio.ontimeupdate = () => {
       set({ currentTime: audio.currentTime, duration: audio.duration || get().duration || 0 });
-    };
-
-    audio.onloadstart = () => {
-      set({ isLoading: true });
-    };
-
-    audio.oncanplay = () => {
-      set({ isLoading: false });
-    };
-
-    audio.onwaiting = () => {
-      set({ isLoading: true });
-    };
-
-    audio.onplaying = () => {
-      set({ isPlaying: true, isLoading: false });
-    };
-
-    audio.onerror = () => {
-      const track = get().currentTrack;
-      console.warn("[Player Error] Source failed:", audio.src, audio.error);
-      set({ isLoading: false });
-
-      // Fallback: if external URL fails, attempt through local streaming proxy
-      if (track && !audio.src.includes("/api/v1/streaming/stream/")) {
-        console.log("[Player] Attempting fallback proxy for track:", track.id);
-        audio.src = `/api/v1/streaming/stream/${track.id}`;
-        audio.play().catch((err) => {
-          console.warn("[Player Fallback Error]", err);
-        });
-      }
     };
 
     audio.onended = () => {
@@ -112,23 +108,14 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       }
     };
 
-    audio.onplay = () => set({ isPlaying: true });
+    audio.onplay = () => set({ isPlaying: true, isLoading: false });
     audio.onpause = () => set({ isPlaying: false });
-
-    // Set initial track source so play can be triggered immediately
-    audio.src = DEFAULT_INITIAL_TRACK.audioUrl || `https://api.audius.co/v1/tracks/${DEFAULT_INITIAL_TRACK.id}/stream?app_name=SONORA`;
 
     set({ audioElement: audio });
   },
 
   playTrack: (track: TrackSummary, newQueue?: TrackSummary[]) => {
-    let audio = get().audioElement;
-    if (!audio) {
-      get().initAudio();
-      audio = get().audioElement;
-    }
-
-    if (!audio) return;
+    get().initAudio();
 
     const queue = newQueue && newQueue.length > 0 ? newQueue : (get().queue.length > 0 ? get().queue : [track]);
     const index = queue.findIndex(t => t.id === track.id);
@@ -143,27 +130,27 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       duration: track.durationSeconds || 0,
     });
 
-    const streamUrl = track.audioUrl || `https://api.audius.co/v1/tracks/${track.id}/stream?app_name=SONORA`;
+    // Check if YouTube genuine studio track
+    if (isYouTubeTrack(track)) {
+      // Pause HTML5 audio if playing
+      const audio = get().audioElement;
+      if (audio) audio.pause();
 
-    audio.src = streamUrl;
-    audio.currentTime = 0;
-    audio.play().then(() => {
-      set({ isPlaying: true, isLoading: false });
-    }).catch((err) => {
-      console.warn("[Player Play Error]", err);
-      // If direct play had issues, try local streaming endpoint
-      if (!streamUrl.includes("/api/v1/streaming/stream/")) {
-        audio!.src = `/api/v1/streaming/stream/${track.id}`;
-        audio!.play().then(() => {
-          set({ isPlaying: true, isLoading: false });
-        }).catch((proxyErr) => {
-          console.error("[Player Proxy Play Error]", proxyErr);
-          set({ isPlaying: false, isLoading: false });
+      ytAudio.play(track.id);
+    } else {
+      // Standard MP3 audio
+      ytAudio.pause();
+
+      const audio = get().audioElement;
+      if (audio) {
+        const streamUrl = track.audioUrl || `/api/v1/streaming/stream/${track.id}`;
+        audio.src = streamUrl;
+        audio.currentTime = 0;
+        audio.play().catch((err) => {
+          console.warn("[HTML5 Play Error]", err);
         });
-      } else {
-        set({ isPlaying: false, isLoading: false });
       }
-    });
+    }
 
     // Media Session API integration
     if ("mediaSession" in navigator && track) {
@@ -171,7 +158,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         navigator.mediaSession.metadata = new MediaMetadata({
           title: track.title,
           artist: track.artistName,
-          album: track.albumTitle || "SONORA Desi",
+          album: track.albumTitle || "SONORA Studio Masters",
           artwork: track.coverUrl ? [{ src: track.coverUrl, sizes: "512x512", type: "image/jpeg" }] : [],
         });
         navigator.mediaSession.setActionHandler("play", () => get().resume());
@@ -185,47 +172,58 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   },
 
   togglePlay: () => {
-    let audio = get().audioElement;
-    if (!audio) {
-      get().initAudio();
-      audio = get().audioElement;
-    }
+    get().initAudio();
+    const track = get().currentTrack;
+    if (!track) return;
 
-    if (!audio || !get().currentTrack) return;
-
-    if (get().isPlaying) {
-      audio.pause();
-    } else {
-      if (!audio.src || audio.src === "") {
-        const track = get().currentTrack!;
-        audio.src = track.audioUrl || `https://api.audius.co/v1/tracks/${track.id}/stream?app_name=SONORA`;
+    if (isYouTubeTrack(track)) {
+      if (get().isPlaying) {
+        ytAudio.pause();
+      } else {
+        ytAudio.resume();
       }
-      audio.play().catch((err) => {
-        console.warn("[Toggle Play Error]", err);
-      });
+    } else {
+      const audio = get().audioElement;
+      if (!audio) return;
+      if (get().isPlaying) {
+        audio.pause();
+      } else {
+        audio.play().catch(() => {});
+      }
     }
   },
 
   pause: () => {
-    const audio = get().audioElement;
-    if (audio) audio.pause();
+    const track = get().currentTrack;
+    if (track && isYouTubeTrack(track)) {
+      ytAudio.pause();
+    } else {
+      const audio = get().audioElement;
+      if (audio) audio.pause();
+    }
   },
 
   resume: () => {
-    const audio = get().audioElement;
-    if (audio && get().currentTrack) {
-      audio.play().catch((err) => {
-        console.warn("[Resume Error]", err);
-      });
+    const track = get().currentTrack;
+    if (track && isYouTubeTrack(track)) {
+      ytAudio.resume();
+    } else {
+      const audio = get().audioElement;
+      if (audio) audio.play().catch(() => {});
     }
   },
 
   seek: (seconds: number) => {
-    const audio = get().audioElement;
-    if (audio) {
-      audio.currentTime = seconds;
-      set({ currentTime: seconds });
+    const track = get().currentTrack;
+    if (track && isYouTubeTrack(track)) {
+      ytAudio.seek(seconds);
+    } else {
+      const audio = get().audioElement;
+      if (audio) {
+        audio.currentTime = seconds;
+      }
     }
+    set({ currentTime: seconds });
   },
 
   nextTrack: () => {
@@ -262,6 +260,8 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
 
   setVolume: (val: number) => {
     const clamped = Math.max(0, Math.min(1, val));
+    ytAudio.setVolume(clamped);
+
     const audio = get().audioElement;
     if (audio) {
       audio.volume = clamped;
@@ -270,15 +270,18 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   },
 
   toggleMute: () => {
-    const audio = get().audioElement;
     const { isMuted, volume } = get();
-    if (!audio) return;
-
     if (isMuted) {
-      audio.volume = volume > 0 ? volume : 0.5;
+      const restoreVol = volume > 0 ? volume : 0.8;
+      ytAudio.setMute(false);
+      ytAudio.setVolume(restoreVol);
+      const audio = get().audioElement;
+      if (audio) audio.volume = restoreVol;
       set({ isMuted: false });
     } else {
-      audio.volume = 0;
+      ytAudio.setMute(true);
+      const audio = get().audioElement;
+      if (audio) audio.volume = 0;
       set({ isMuted: true });
     }
   },

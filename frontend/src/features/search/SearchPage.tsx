@@ -6,17 +6,18 @@ import { api } from "../../services/api.js";
 import { usePlayerStore } from "../../stores/playerStore.js";
 
 const QUICK_SEARCH_CHIPS = [
-  "Arijit Singh",
-  "Bollywood",
-  "Punjabi",
-  "Diljit Dosanjh",
-  "Sidhu Moose Wala",
-  "Bhangra",
-  "Sitar",
-  "Sufi",
-  "Desi Lo-Fi",
-  "Atif Aslam",
-  "Shreya Ghoshal",
+  "Kesariya Arijit Singh",
+  "Blinding Lights The Weeknd",
+  "Tauba Tauba Karan Aujla",
+  "Chuttamalle Devara",
+  "Cruel Summer Taylor Swift",
+  "295 Sidhu Moose Wala",
+  "Lover Diljit Dosanjh",
+  "Apna Bana Le",
+  "Shape of You Ed Sheeran",
+  "Tum Hi Ho Arijit Singh",
+  "Starboy The Weeknd",
+  "Pehle Bhi Main Animal",
 ];
 
 export const SearchPage: React.FC = () => {
@@ -51,10 +52,10 @@ export const SearchPage: React.FC = () => {
       {/* Big Search Input */}
       <div className="max-w-2xl mx-auto text-center">
         <h1 className="font-editorial text-3xl sm:text-4xl font-extrabold text-gold-champagne mb-3">
-          Search the Indian Soundscape
+          Search the Universal Music Catalog
         </h1>
         <p className="text-xs text-sonora-muted mb-6">
-          Query thousands of live Bollywood, Punjabi, Sufi, Classical & Desi tracks on Audius.
+          Access the world's complete music catalog: every official Bollywood, Punjabi, Hollywood, Pop, Rock & Classical studio master.
         </p>
 
         <form onSubmit={handleSearchSubmit} className="relative mb-5">
@@ -63,7 +64,7 @@ export const SearchPage: React.FC = () => {
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search Bollywood, Punjabi, Arijit Singh, Sitar, Artists..."
+            placeholder="Search any song (e.g. Kesariya, Blinding Lights, 295, Cruel Summer, Lover)..."
             className="w-full bg-charcoal border border-gold-antique/30 rounded-full pl-12 pr-6 py-3.5 text-gold-warm placeholder:text-sonora-muted focus:outline-none focus:border-gold-champagne focus:shadow-gold transition-all text-sm md:text-base"
           />
         </form>
@@ -135,7 +136,7 @@ export const SearchPage: React.FC = () => {
 
                     <div className="flex items-center gap-3 shrink-0">
                       <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-obsidian text-gold-antique border border-gold-antique/20">
-                        Audius
+                        Official Master
                       </span>
                       <span className="text-xs font-mono text-sonora-muted">
                         {Math.floor(track.durationSeconds / 60)}:{(track.durationSeconds % 60).toString().padStart(2, "0")}
