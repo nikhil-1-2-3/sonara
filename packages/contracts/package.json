@@ -2,6 +2,7 @@
   "name": "@sonora/contracts",
   "version": "1.0.0",
   "description": "Shared TypeScript contracts, event schemas, and API definitions for SONORA",
+  "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "scripts": {

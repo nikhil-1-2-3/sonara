@@ -37,6 +37,31 @@ export class StreamingController {
     }
   }
 
+  async streamAudio(req: Request, res: Response): Promise<void> {
+    const { trackId } = req.params;
+    try {
+      const resolution = await streamingResolver.verifyAndResolve(trackId);
+      if (!resolution.streamUrl) {
+        res.status(404).json({ success: false, error: { code: "NO_STREAM_URL", message: "Audio stream not found." } });
+        return;
+      }
+
+      // Set CORS and streaming headers
+      res.setHeader("Access-Control-Allow-Origin", "*");
+      res.setHeader("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
+      res.setHeader("Cache-Control", "public, max-age=3600");
+
+      // Redirect to high-speed CDN audio source
+      res.redirect(302, resolution.streamUrl);
+    } catch (err: unknown) {
+      const error = err as Error;
+      res.status(404).json({
+        success: false,
+        error: { code: "STREAM_FAILED", message: error.message || "Unable to play track." },
+      });
+    }
+  }
+
   async availability(req: Request, res: Response): Promise<void> {
     const { id } = req.params;
     const result = await streamingResolver.checkAvailability(id);
@@ -49,4 +74,3 @@ export class StreamingController {
 }
 
 export const streamingController = new StreamingController();
-

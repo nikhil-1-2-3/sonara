@@ -1,24 +1,37 @@
 import React, { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Search as SearchIcon, Play, Music, Mic2, Disc } from "lucide-react";
+import { Search as SearchIcon, Play, Music, Mic2, Sparkles, Flame } from "lucide-react";
 import { api } from "../../services/api.js";
 import { usePlayerStore } from "../../stores/playerStore.js";
+
+const QUICK_SEARCH_CHIPS = [
+  "Arijit Singh",
+  "Bollywood",
+  "Punjabi",
+  "Diljit Dosanjh",
+  "Sidhu Moose Wala",
+  "Bhangra",
+  "Sitar",
+  "Sufi",
+  "Desi Lo-Fi",
+  "Atif Aslam",
+  "Shreya Ghoshal",
+];
 
 export const SearchPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryParam = searchParams.get("q") || "";
   const [searchTerm, setSearchTerm] = useState(queryParam);
-  const { playTrack } = usePlayerStore();
+  const { playTrack, currentTrack, isPlaying } = usePlayerStore();
 
   useEffect(() => {
     setSearchTerm(queryParam);
   }, [queryParam]);
 
   const { data: searchResults, isLoading } = useQuery({
-    queryKey: ["search", queryParam],
-    queryFn: () => (queryParam ? api.searchMusic(queryParam) : null),
-    enabled: Boolean(queryParam),
+    queryKey: ["search", queryParam || "bollywood"],
+    queryFn: () => api.searchMusic(queryParam || "bollywood"),
   });
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -28,92 +41,144 @@ export const SearchPage: React.FC = () => {
     }
   };
 
+  const handleChipClick = (chip: string) => {
+    setSearchTerm(chip);
+    setSearchParams({ q: chip });
+  };
+
   return (
-    <div className="space-y-8 pb-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+    <div className="space-y-8 pb-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
       {/* Big Search Input */}
       <div className="max-w-2xl mx-auto text-center">
-        <h1 className="font-editorial text-3xl sm:text-4xl font-extrabold text-gold-champagne mb-4">
-          Search the Soundscape
+        <h1 className="font-editorial text-3xl sm:text-4xl font-extrabold text-gold-champagne mb-3">
+          Search the Indian Soundscape
         </h1>
-        <form onSubmit={handleSearchSubmit} className="relative">
+        <p className="text-xs text-sonora-muted mb-6">
+          Query thousands of live Bollywood, Punjabi, Sufi, Classical & Desi tracks on Audius.
+        </p>
+
+        <form onSubmit={handleSearchSubmit} className="relative mb-5">
           <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gold-antique" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search by track title, artist name, or album..."
+            placeholder="Search Bollywood, Punjabi, Arijit Singh, Sitar, Artists..."
             className="w-full bg-charcoal border border-gold-antique/30 rounded-full pl-12 pr-6 py-3.5 text-gold-warm placeholder:text-sonora-muted focus:outline-none focus:border-gold-champagne focus:shadow-gold transition-all text-sm md:text-base"
           />
         </form>
+
+        {/* Quick Filter Chips */}
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {QUICK_SEARCH_CHIPS.map((chip) => (
+            <button
+              key={chip}
+              onClick={() => handleChipClick(chip)}
+              className={`px-3 py-1 rounded-full text-xs font-mono transition-all ${
+                queryParam.toLowerCase() === chip.toLowerCase()
+                  ? "bg-gold-antique text-obsidian font-bold shadow-gold"
+                  : "bg-charcoal/80 text-gold-champagne/80 hover:text-gold-warm border border-gold-antique/20 hover:border-gold-antique/50"
+              }`}
+            >
+              {chip}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Results */}
-      {queryParam ? (
-        <div className="space-y-10">
-          {/* Tracks */}
-          <section>
-            <div className="flex items-center gap-2 mb-4">
+      <div className="space-y-10">
+        {/* Tracks */}
+        <section>
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
               <Music className="w-4 h-4 text-gold-antique" />
-              <h2 className="font-editorial text-xl font-bold text-gold-warm">Tracks</h2>
+              <h2 className="font-editorial text-xl font-bold text-gold-warm">
+                {queryParam ? `Tracks for "${queryParam}"` : "Spotlight Indian Tracks"}
+              </h2>
             </div>
-            {searchResults?.tracks && searchResults.tracks.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {searchResults.tracks.map((track) => (
+            {isLoading && (
+              <span className="text-xs text-gold-antique animate-pulse">Searching Audius...</span>
+            )}
+          </div>
+
+          {searchResults?.tracks && searchResults.tracks.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {searchResults.tracks.map((track) => {
+                const isThisPlaying = currentTrack?.id === track.id && isPlaying;
+                return (
                   <div
                     key={track.id}
                     onClick={() => playTrack(track, searchResults.tracks)}
-                    className="flex items-center justify-between p-3.5 rounded-2xl bg-charcoal/60 hover:bg-bronze/40 border border-gold-fracture/40 cursor-pointer group transition-all"
+                    className={`flex items-center justify-between p-3.5 rounded-2xl border cursor-pointer group transition-all ${
+                      isThisPlaying
+                        ? "bg-bronze/70 border-gold-antique shadow-gold"
+                        : "bg-charcoal/60 hover:bg-bronze/40 border-gold-fracture/40 hover:border-gold-antique/40"
+                    }`}
                   >
-                    <div className="flex items-center gap-3.5">
+                    <div className="flex items-center gap-3.5 overflow-hidden">
                       <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-gold-antique/20">
                         <img src={track.coverUrl} alt={track.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                        <div className={`absolute inset-0 bg-black/40 flex items-center justify-center transition-opacity ${
+                          isThisPlaying ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                        }`}>
                           <Play className="w-4 h-4 fill-gold-champagne text-gold-champagne" />
                         </div>
                       </div>
-                      <div>
-                        <h4 className="text-sm font-medium text-gold-warm group-hover:text-gold-champagne transition-colors">{track.title}</h4>
-                        <p className="text-xs text-sonora-muted">{track.artistName}</p>
+                      <div className="overflow-hidden">
+                        <h4 className="text-sm font-medium text-gold-warm group-hover:text-gold-champagne truncate transition-colors">
+                          {track.title}
+                        </h4>
+                        <p className="text-xs text-sonora-muted truncate">{track.artistName}</p>
                       </div>
                     </div>
-                    <span className="text-xs font-mono text-sonora-muted">
-                      {Math.floor(track.durationSeconds / 60)}:{(track.durationSeconds % 60).toString().padStart(2, "0")}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-xs text-sonora-muted">No tracks match your query.</p>
-            )}
-          </section>
 
-          {/* Artists */}
+                    <div className="flex items-center gap-3 shrink-0">
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-obsidian text-gold-antique border border-gold-antique/20">
+                        Audius
+                      </span>
+                      <span className="text-xs font-mono text-sonora-muted">
+                        {Math.floor(track.durationSeconds / 60)}:{(track.durationSeconds % 60).toString().padStart(2, "0")}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            !isLoading && <p className="text-xs text-sonora-muted">No tracks match your query.</p>
+          )}
+        </section>
+
+        {/* Artists */}
+        {searchResults?.artists && searchResults.artists.length > 0 && (
           <section>
             <div className="flex items-center gap-2 mb-4">
               <Mic2 className="w-4 h-4 text-gold-antique" />
               <h2 className="font-editorial text-xl font-bold text-gold-warm">Artists</h2>
             </div>
-            {searchResults?.artists && searchResults.artists.length > 0 ? (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                {searchResults.artists.map((artist) => (
-                  <div key={artist.id} className="p-4 rounded-2xl bg-charcoal/60 border border-gold-fracture/40 text-center">
-                    <img src={artist.imageUrl} alt={artist.name} className="w-20 h-20 rounded-full mx-auto mb-3 object-cover border border-gold-antique/30" />
-                    <h4 className="font-editorial font-bold text-sm text-gold-champagne">{artist.name}</h4>
-                    <p className="text-xs text-sonora-muted">{artist.monthlyListeners.toLocaleString()} monthly listeners</p>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-xs text-sonora-muted">No artists found.</p>
-            )}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              {searchResults.artists.slice(0, 4).map((artist) => (
+                <div
+                  key={artist.id}
+                  onClick={() => handleChipClick(artist.name)}
+                  className="p-4 rounded-2xl bg-charcoal/60 border border-gold-fracture/40 hover:border-gold-antique/40 cursor-pointer text-center group transition-all"
+                >
+                  <img
+                    src={artist.imageUrl || "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=600&q=80"}
+                    alt={artist.name}
+                    className="w-20 h-20 rounded-full mx-auto mb-3 object-cover border border-gold-antique/30 group-hover:scale-105 transition-transform"
+                  />
+                  <h3 className="font-editorial font-bold text-sm text-gold-warm group-hover:text-gold-champagne truncate">
+                    {artist.name}
+                  </h3>
+                  <p className="text-[11px] text-sonora-muted">Verified Audius Artist</p>
+                </div>
+              ))}
+            </div>
           </section>
-        </div>
-      ) : (
-        <div className="text-center py-16 text-sonora-muted text-sm">
-          Type a query above to explore authorized tracks, artists, and compositions.
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 };
-

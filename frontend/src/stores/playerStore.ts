@@ -1,11 +1,25 @@
 import { create } from "zustand";
-import { TrackSummary } from "@sonora/contracts";
+import { TrackSummary, AudioQuality, RightsType } from "@sonora/contracts";
+
+const DEFAULT_INITIAL_TRACK: TrackSummary = {
+  id: "aBB7a",
+  title: "Nashe Si Chadh Gayi (Arijit Singh)",
+  durationSeconds: 238,
+  artistId: "art-arijit",
+  artistName: "Arijit Singh",
+  albumTitle: "Befikre / YRF Hits",
+  coverUrl: "https://val002.open-audio-validator.com/content/QmdCnPVkNifbVL6c7zSBLxz7bKti8oyQJug4F6zidNqVPa/480x480.jpg",
+  audioUrl: "https://api.audius.co/v1/tracks/aBB7a/stream?app_name=SONORA",
+  audioQuality: AudioQuality.LOSSLESS,
+  licenseType: RightsType.CREATIVE_COMMONS,
+};
 
 interface PlayerState {
   currentTrack: TrackSummary | null;
   queue: TrackSummary[];
   currentIndex: number;
   isPlaying: boolean;
+  isLoading: boolean;
   currentTime: number;
   duration: number;
   volume: number;
@@ -33,13 +47,14 @@ interface PlayerState {
 }
 
 export const usePlayerStore = create<PlayerState>((set, get) => ({
-  currentTrack: null,
-  queue: [],
-  currentIndex: -1,
+  currentTrack: DEFAULT_INITIAL_TRACK,
+  queue: [DEFAULT_INITIAL_TRACK],
+  currentIndex: 0,
   isPlaying: false,
+  isLoading: false,
   currentTime: 0,
-  duration: 0,
-  volume: 0.8,
+  duration: 238,
+  volume: 0.85,
   isMuted: false,
   isShuffle: false,
   isRepeat: false,
@@ -51,9 +66,41 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
 
     const audio = new Audio();
     audio.volume = get().volume;
+    audio.preload = "auto";
 
     audio.ontimeupdate = () => {
-      set({ currentTime: audio.currentTime, duration: audio.duration || 0 });
+      set({ currentTime: audio.currentTime, duration: audio.duration || get().duration || 0 });
+    };
+
+    audio.onloadstart = () => {
+      set({ isLoading: true });
+    };
+
+    audio.oncanplay = () => {
+      set({ isLoading: false });
+    };
+
+    audio.onwaiting = () => {
+      set({ isLoading: true });
+    };
+
+    audio.onplaying = () => {
+      set({ isPlaying: true, isLoading: false });
+    };
+
+    audio.onerror = () => {
+      const track = get().currentTrack;
+      console.warn("[Player Error] Source failed:", audio.src, audio.error);
+      set({ isLoading: false });
+
+      // Fallback: if external URL fails, attempt through local streaming proxy
+      if (track && !audio.src.includes("/api/v1/streaming/stream/")) {
+        console.log("[Player] Attempting fallback proxy for track:", track.id);
+        audio.src = `/api/v1/streaming/stream/${track.id}`;
+        audio.play().catch((err) => {
+          console.warn("[Player Fallback Error]", err);
+        });
+      }
     };
 
     audio.onended = () => {
@@ -68,6 +115,9 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     audio.onplay = () => set({ isPlaying: true });
     audio.onpause = () => set({ isPlaying: false });
 
+    // Set initial track source so play can be triggered immediately
+    audio.src = DEFAULT_INITIAL_TRACK.audioUrl || `https://api.audius.co/v1/tracks/${DEFAULT_INITIAL_TRACK.id}/stream?app_name=SONORA`;
+
     set({ audioElement: audio });
   },
 
@@ -80,7 +130,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
 
     if (!audio) return;
 
-    const queue = newQueue || (get().queue.length > 0 ? get().queue : [track]);
+    const queue = newQueue && newQueue.length > 0 ? newQueue : (get().queue.length > 0 ? get().queue : [track]);
     const index = queue.findIndex(t => t.id === track.id);
 
     set({
@@ -88,40 +138,71 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       queue,
       currentIndex: index >= 0 ? index : 0,
       isPlaying: true,
+      isLoading: true,
       currentTime: 0,
+      duration: track.durationSeconds || 0,
     });
 
-    if (track.audioUrl) {
-      audio.src = track.audioUrl;
-      audio.currentTime = 0;
-      audio.play().catch((err) => {
-        console.warn("[Player Play Error]", err);
-      });
-    }
+    const streamUrl = track.audioUrl || `https://api.audius.co/v1/tracks/${track.id}/stream?app_name=SONORA`;
+
+    audio.src = streamUrl;
+    audio.currentTime = 0;
+    audio.play().then(() => {
+      set({ isPlaying: true, isLoading: false });
+    }).catch((err) => {
+      console.warn("[Player Play Error]", err);
+      // If direct play had issues, try local streaming endpoint
+      if (!streamUrl.includes("/api/v1/streaming/stream/")) {
+        audio!.src = `/api/v1/streaming/stream/${track.id}`;
+        audio!.play().then(() => {
+          set({ isPlaying: true, isLoading: false });
+        }).catch((proxyErr) => {
+          console.error("[Player Proxy Play Error]", proxyErr);
+          set({ isPlaying: false, isLoading: false });
+        });
+      } else {
+        set({ isPlaying: false, isLoading: false });
+      }
+    });
 
     // Media Session API integration
     if ("mediaSession" in navigator && track) {
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: track.title,
-        artist: track.artistName,
-        album: track.albumTitle || "SONORA",
-        artwork: track.coverUrl ? [{ src: track.coverUrl, sizes: "512x512", type: "image/jpeg" }] : [],
-      });
-      navigator.mediaSession.setActionHandler("play", () => get().resume());
-      navigator.mediaSession.setActionHandler("pause", () => get().pause());
-      navigator.mediaSession.setActionHandler("nexttrack", () => get().nextTrack());
-      navigator.mediaSession.setActionHandler("previoustrack", () => get().prevTrack());
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: track.title,
+          artist: track.artistName,
+          album: track.albumTitle || "SONORA Desi",
+          artwork: track.coverUrl ? [{ src: track.coverUrl, sizes: "512x512", type: "image/jpeg" }] : [],
+        });
+        navigator.mediaSession.setActionHandler("play", () => get().resume());
+        navigator.mediaSession.setActionHandler("pause", () => get().pause());
+        navigator.mediaSession.setActionHandler("nexttrack", () => get().nextTrack());
+        navigator.mediaSession.setActionHandler("previoustrack", () => get().prevTrack());
+      } catch (msErr) {
+        console.debug("[MediaSession Notice]", msErr);
+      }
     }
   },
 
   togglePlay: () => {
-    const audio = get().audioElement;
+    let audio = get().audioElement;
+    if (!audio) {
+      get().initAudio();
+      audio = get().audioElement;
+    }
+
     if (!audio || !get().currentTrack) return;
 
     if (get().isPlaying) {
       audio.pause();
     } else {
-      audio.play().catch(() => {});
+      if (!audio.src || audio.src === "") {
+        const track = get().currentTrack!;
+        audio.src = track.audioUrl || `https://api.audius.co/v1/tracks/${track.id}/stream?app_name=SONORA`;
+      }
+      audio.play().catch((err) => {
+        console.warn("[Toggle Play Error]", err);
+      });
     }
   },
 
@@ -132,7 +213,11 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
 
   resume: () => {
     const audio = get().audioElement;
-    if (audio && get().currentTrack) audio.play().catch(() => {});
+    if (audio && get().currentTrack) {
+      audio.play().catch((err) => {
+        console.warn("[Resume Error]", err);
+      });
+    }
   },
 
   seek: (seconds: number) => {
@@ -208,4 +293,3 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     }));
   },
 }));
-

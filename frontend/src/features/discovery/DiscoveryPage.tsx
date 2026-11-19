@@ -1,22 +1,21 @@
-import React, { useState } from "react";
+import React from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Play, Sparkles, Filter } from "lucide-react";
+import { Play, Sparkles } from "lucide-react";
 import { api } from "../../services/api.js";
 import { usePlayerStore } from "../../stores/playerStore.js";
-import { GoldButton } from "../../components/common/GoldButton.js";
 
 export const DiscoveryPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedMood = searchParams.get("mood") || "all";
-  const { playTrack } = usePlayerStore();
+  const { playTrack, currentTrack, isPlaying } = usePlayerStore();
 
-  const { data: discoverData, isLoading } = useQuery({
+  const { data: discoverData } = useQuery({
     queryKey: ["discover"],
     queryFn: () => api.getDiscover(),
   });
 
-  const { data: moodTracks } = useQuery({
+  const { data: moodTracks, isLoading: isMoodLoading } = useQuery({
     queryKey: ["moodTracks", selectedMood],
     queryFn: () => (selectedMood === "all" ? null : api.getTracksByMood(selectedMood)),
     enabled: selectedMood !== "all",
@@ -25,18 +24,18 @@ export const DiscoveryPage: React.FC = () => {
   const displayTracks = selectedMood === "all" ? discoverData?.trendingTracks || [] : moodTracks || [];
 
   return (
-    <div className="space-y-10 pb-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+    <div className="space-y-10 pb-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
       {/* Editorial Header */}
       <div>
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-bronze/60 border border-gold-antique/20 text-xs font-mono text-gold-champagne tracking-widest uppercase mb-3">
           <Sparkles className="w-3 h-3 text-gold-antique" />
-          Discovery Canvas
+          Indian Music Discovery
         </div>
         <h1 className="font-editorial text-3xl sm:text-5xl font-extrabold text-gold-champagne mb-2">
-          Explore the Universe
+          Explore the Sound of India
         </h1>
         <p className="text-sm text-sonora-muted max-w-2xl">
-          Discover ambient, neo-classical, and electronic soundscapes organized by psychological mood and acoustic timbre.
+          Discover Bollywood chartbusters, high-energy Punjabi anthems, soulful Sufi poetry, and timeless sitar ragas.
         </p>
       </div>
 
@@ -50,7 +49,7 @@ export const DiscoveryPage: React.FC = () => {
               : "bg-charcoal text-sonora-muted hover:text-gold-warm border border-white/5"
           }`}
         >
-          All Moods
+          All Indian Moods
         </button>
         {discoverData?.moods.map((mood) => (
           <button
@@ -69,12 +68,13 @@ export const DiscoveryPage: React.FC = () => {
 
       {/* Genre Matrix */}
       <section>
-        <h2 className="font-editorial text-xl font-bold text-gold-warm mb-4">Acoustic Architectures</h2>
+        <h2 className="font-editorial text-xl font-bold text-gold-warm mb-4">Indian Musical Traditions</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5">
           {discoverData?.genres.map((genre) => (
             <div
               key={genre.id}
-              className="p-4 rounded-2xl bg-charcoal/80 border border-gold-fracture/60 hover:border-gold-antique/40 transition-all hover:bg-bronze/30 group"
+              onClick={() => setSearchParams({ mood: genre.id })}
+              className="p-4 rounded-2xl bg-charcoal/80 border border-gold-fracture/60 hover:border-gold-antique/40 transition-all hover:bg-bronze/30 group cursor-pointer"
             >
               <h3 className="font-editorial font-bold text-sm text-gold-champagne group-hover:translate-x-1 transition-transform">
                 {genre.name}
@@ -91,38 +91,58 @@ export const DiscoveryPage: React.FC = () => {
       <section>
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-editorial text-xl font-bold text-gold-warm">
-            {selectedMood === "all" ? "Curated Selections" : `Tracks for ${selectedMood.replace("-", " ")}`}
+            {selectedMood === "all" ? "Spotlight Indian Selections" : `Tracks for ${selectedMood.replace("-", " ")}`}
           </h2>
           <span className="text-xs font-mono text-sonora-muted">{displayTracks.length} Works</span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {displayTracks.map((track) => (
-            <div
-              key={track.id}
-              onClick={() => playTrack(track, displayTracks)}
-              className="flex items-center gap-3.5 p-3 rounded-2xl bg-charcoal/50 hover:bg-bronze/40 border border-gold-fracture/40 hover:border-gold-antique/40 cursor-pointer group transition-all"
-            >
-              <div className="relative w-14 h-14 rounded-xl overflow-hidden shrink-0 border border-gold-antique/20 shadow-md">
-                <img src={track.coverUrl} alt={track.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                  <Play className="w-5 h-5 fill-gold-champagne text-gold-champagne" />
+        {isMoodLoading ? (
+          <p className="text-xs text-gold-antique animate-pulse">Loading tracks from Audius...</p>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {displayTracks.map((track) => {
+              const isThisPlaying = currentTrack?.id === track.id && isPlaying;
+              return (
+                <div
+                  key={track.id}
+                  onClick={() => playTrack(track, displayTracks)}
+                  className={`flex items-center justify-between p-3.5 rounded-2xl border cursor-pointer group transition-all ${
+                    isThisPlaying
+                      ? "bg-bronze/70 border-gold-antique shadow-gold"
+                      : "bg-charcoal/80 hover:bg-bronze/40 border-gold-fracture/40 hover:border-gold-antique/40"
+                  }`}
+                >
+                  <div className="flex items-center gap-3 overflow-hidden">
+                    <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-gold-antique/20">
+                      <img src={track.coverUrl} alt={track.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                      <div className={`absolute inset-0 bg-black/40 flex items-center justify-center transition-opacity ${
+                        isThisPlaying ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                      }`}>
+                        <Play className="w-4 h-4 fill-gold-champagne text-gold-champagne" />
+                      </div>
+                    </div>
+                    <div className="overflow-hidden">
+                      <h4 className="text-sm font-medium text-gold-warm group-hover:text-gold-champagne truncate transition-colors">
+                        {track.title}
+                      </h4>
+                      <p className="text-xs text-sonora-muted truncate">{track.artistName}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-obsidian text-gold-antique border border-gold-antique/20">
+                      Audius
+                    </span>
+                    <span className="text-xs font-mono text-sonora-muted">
+                      {Math.floor(track.durationSeconds / 60)}:{(track.durationSeconds % 60).toString().padStart(2, "0")}
+                    </span>
+                  </div>
                 </div>
-              </div>
-              <div className="overflow-hidden">
-                <h4 className="text-sm font-medium text-gold-warm group-hover:text-gold-champagne truncate transition-colors">
-                  {track.title}
-                </h4>
-                <p className="text-xs text-sonora-muted truncate">{track.artistName}</p>
-                <span className="text-[10px] font-mono text-gold-antique/80 uppercase">
-                  {track.licenseType.replace("_", " ")}
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
+              );
+            })}
+          </div>
+        )}
       </section>
     </div>
   );
 };
-
