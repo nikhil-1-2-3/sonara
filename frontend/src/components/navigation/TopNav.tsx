@@ -1,35 +1,103 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, User, LogOut, Radio, Music, Shield } from "lucide-react";
+import { Search, User, LogOut, Radio, Music, Shield, X } from "lucide-react";
 import { useAuthStore } from "../../stores/authStore.js";
 import { GoldButton } from "../common/GoldButton.js";
+import { SearchSuggestions } from "./SearchSuggestions.js";
+import { api } from "../../services/api.js";
+import { TrackSummary, ArtistSummary } from "@sonora/contracts";
 
 export const TopNav: React.FC = () => {
   const navigate = useNavigate();
   const { user, openAuthModal, logout } = useAuthStore();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [isSuggestionsOpen, setIsSuggestionsOpen] = useState(false);
+  const [suggestedTracks, setSuggestedTracks] = useState<TrackSummary[]>([]);
+  const [suggestedArtists, setSuggestedArtists] = useState<ArtistSummary[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const debounceTimerRef = useRef<any>(null);
+
+  useEffect(() => {
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
+
+    const trimmed = searchQuery.trim();
+    if (trimmed.length < 2) {
+      setSuggestedTracks([]);
+      setSuggestedArtists([]);
+      setIsSuggestionsOpen(false);
+      return;
+    }
+
+    setIsSearching(true);
+    debounceTimerRef.current = setTimeout(async () => {
+      try {
+        const results = await api.searchMusic(trimmed);
+        setSuggestedTracks(results.tracks || []);
+        setSuggestedArtists((results.artists as any) || []);
+        setIsSuggestionsOpen(true);
+      } catch (err) {
+        console.warn("[Live Search Error]", err);
+      } finally {
+        setIsSearching(false);
+      }
+    }, 220);
+
+    return () => {
+      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+    };
+  }, [searchQuery]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
+      setIsSuggestionsOpen(false);
       navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
     }
   };
 
   return (
-    <header className="h-16 border-b border-gold-fracture/40 bg-obsidian/80 backdrop-blur-md sticky top-0 z-20 flex items-center justify-between px-4 md:px-8">
-      {/* Search Input */}
-      <form onSubmit={handleSearchSubmit} className="relative w-full max-w-md hidden sm:block">
-        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-sonora-muted" />
-        <input
-          type="text"
-          placeholder="Search tracks, artists, or albums..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full bg-charcoal/70 border border-gold-fracture/60 rounded-full pl-10 pr-4 py-2 text-sm text-gold-warm placeholder:text-sonora-muted/60 focus:outline-none focus:border-gold-antique/60 focus:bg-charcoal transition-all"
+    <header className="h-16 border-b border-gold-fracture/40 bg-obsidian/80 backdrop-blur-md sticky top-0 z-40 flex items-center justify-between px-4 md:px-8">
+      {/* Search Input with Live Suggestions */}
+      <div className="relative w-full max-w-md hidden sm:block">
+        <form onSubmit={handleSearchSubmit} className="relative w-full">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gold-antique" />
+          <input
+            type="text"
+            placeholder="Search keywords, songs, artists (e.g. Kesariya, Arijit, Weekend)..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onFocus={() => {
+              if (searchQuery.trim().length >= 2) setIsSuggestionsOpen(true);
+            }}
+            className="w-full bg-charcoal/70 border border-gold-fracture/60 rounded-full pl-10 pr-9 py-2 text-sm text-gold-warm placeholder:text-sonora-muted/60 focus:outline-none focus:border-gold-antique/60 focus:bg-charcoal transition-all"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery("");
+                setIsSuggestionsOpen(false);
+              }}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-sonora-muted hover:text-gold-champagne transition-colors"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </form>
+
+        {/* Live Search Suggestions Dropdown */}
+        <SearchSuggestions
+          query={searchQuery}
+          isOpen={isSuggestionsOpen}
+          onClose={() => setIsSuggestionsOpen(false)}
+          tracks={suggestedTracks}
+          artists={suggestedArtists}
+          isLoading={isSearching}
         />
-      </form>
+      </div>
 
       {/* Mobile Title (when search is hidden) */}
       <div className="sm:hidden flex items-center gap-2">

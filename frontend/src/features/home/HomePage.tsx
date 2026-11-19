@@ -16,6 +16,7 @@ import { api } from "../../services/api.js";
 import { usePlayerStore } from "../../stores/playerStore.js";
 import { GoldButton } from "../../components/common/GoldButton.js";
 import { KintsugiDivider } from "../../components/common/KintsugiDivider.js";
+import { SonoraTrackCard, SonoraTrackRow } from "../../components/music/SonoraTrackCard.js";
 import { TrackSummary, AudioQuality, RightsType } from "@sonora/contracts";
 
 const DEFAULT_INDIAN_HERO: TrackSummary = {
@@ -140,56 +141,23 @@ export const HomePage: React.FC = () => {
             <Flame className="w-5 h-5 text-gold-antique" />
             <div>
               <h2 className="font-editorial text-2xl font-bold text-gold-champagne">Trending Indian Masterpieces</h2>
-              <p className="text-xs text-sonora-muted">The most resonant Bollywood, Punjabi & Desi tracks on Audius.</p>
+              <p className="text-xs text-sonora-muted">The most resonant Bollywood, Punjabi & Desi studio releases in 24-bit fidelity.</p>
             </div>
           </div>
-          <Link to="/search?q=punjabi" className="text-xs text-gold-antique hover:text-gold-champagne flex items-center gap-1">
+          <Link to="/search?q=punjabi" className="text-xs text-gold-antique hover:text-gold-champagne flex items-center gap-1 font-mono">
             More Hits <ChevronRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          {discoverData?.trendingTracks.slice(0, 8).map((track, idx) => {
-            const isThisPlaying = currentTrack?.id === track.id && isPlaying;
-            return (
-              <div
-                key={track.id}
-                onClick={() => playTrack(track, discoverData.trendingTracks)}
-                className={`flex items-center justify-between p-3.5 rounded-2xl border cursor-pointer group transition-all ${
-                  isThisPlaying
-                    ? "bg-bronze/70 border-gold-antique shadow-gold"
-                    : "bg-charcoal/70 hover:bg-bronze/40 border-gold-fracture/40 hover:border-gold-antique/40"
-                }`}
-              >
-                <div className="flex items-center gap-3.5 overflow-hidden">
-                  <span className="font-mono text-xs text-sonora-muted/60 w-5 text-center shrink-0">{idx + 1}</span>
-                  <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-gold-antique/20">
-                    <img src={track.coverUrl} alt={track.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                    <div className={`absolute inset-0 bg-black/40 flex items-center justify-center transition-opacity ${
-                      isThisPlaying ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-                    }`}>
-                      <Play className="w-4 h-4 fill-gold-champagne text-gold-champagne" />
-                    </div>
-                  </div>
-                  <div className="overflow-hidden">
-                    <h4 className="text-sm font-medium text-gold-warm group-hover:text-gold-champagne truncate transition-colors">
-                      {track.title}
-                    </h4>
-                    <p className="text-xs text-sonora-muted truncate">{track.artistName}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3 shrink-0">
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-obsidian text-gold-antique border border-gold-antique/20">
-                    Official Master
-                  </span>
-                  <span className="text-xs font-mono text-sonora-muted">
-                    {Math.floor(track.durationSeconds / 60)}:{(track.durationSeconds % 60).toString().padStart(2, "0")}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
+          {discoverData?.trendingTracks.slice(0, 8).map((track, idx) => (
+            <SonoraTrackRow
+              key={track.id}
+              track={track}
+              index={idx}
+              queueContext={discoverData.trendingTracks}
+            />
+          ))}
         </div>
       </section>
 
@@ -258,22 +226,13 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
           {discoverData?.hiddenGems.map((track) => (
-            <div
+            <SonoraTrackCard
               key={track.id}
-              onClick={() => playTrack(track, discoverData.hiddenGems)}
-              className="group cursor-pointer p-3 rounded-2xl bg-charcoal/40 hover:bg-charcoal border border-transparent hover:border-gold-antique/30 transition-all"
-            >
-              <div className="relative aspect-square rounded-xl overflow-hidden mb-3 border border-gold-fracture">
-                <img src={track.coverUrl} alt={track.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                  <Play className="w-5 h-5 fill-gold-champagne text-gold-champagne" />
-                </div>
-              </div>
-              <h4 className="text-sm font-medium text-gold-warm truncate group-hover:text-gold-champagne">{track.title}</h4>
-              <p className="text-xs text-sonora-muted truncate">{track.artistName}</p>
-            </div>
+              track={track}
+              queueContext={discoverData.hiddenGems}
+            />
           ))}
         </div>
       </section>

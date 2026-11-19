@@ -1,14 +1,16 @@
-import React from "react";
+import React, { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Play, Sparkles } from "lucide-react";
+import { Sparkles, List, LayoutGrid } from "lucide-react";
 import { api } from "../../services/api.js";
 import { usePlayerStore } from "../../stores/playerStore.js";
+import { SonoraTrackCard, SonoraTrackRow } from "../../components/music/SonoraTrackCard.js";
 
 export const DiscoveryPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedMood = searchParams.get("mood") || "all";
-  const { playTrack, currentTrack, isPlaying } = usePlayerStore();
+  const [viewMode, setViewMode] = useState<"row" | "grid">("grid");
+  const { currentTrack, isPlaying } = usePlayerStore();
 
   const { data: discoverData } = useQuery({
     queryKey: ["discover"],
@@ -90,56 +92,62 @@ export const DiscoveryPage: React.FC = () => {
       {/* Track Grid */}
       <section>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-editorial text-xl font-bold text-gold-warm">
-            {selectedMood === "all" ? "Spotlight Indian Selections" : `Tracks for ${selectedMood.replace("-", " ")}`}
-          </h2>
-          <span className="text-xs font-mono text-sonora-muted">{displayTracks.length} Works</span>
+          <div className="flex items-center gap-2">
+            <h2 className="font-editorial text-xl font-bold text-gold-warm">
+              {selectedMood === "all" ? "Spotlight Indian Selections" : `Tracks for ${selectedMood.replace("-", " ")}`}
+            </h2>
+            <span className="text-xs font-mono text-sonora-muted">({displayTracks.length} Works)</span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {/* View Switcher */}
+            <div className="flex items-center rounded-xl bg-obsidian border border-gold-fracture/60 p-0.5">
+              <button
+                type="button"
+                onClick={() => setViewMode("grid")}
+                className={`p-1.5 rounded-lg transition-all ${
+                  viewMode === "grid" ? "bg-bronze text-gold-champagne shadow-sm" : "text-sonora-muted hover:text-gold-warm"
+                }`}
+                title="Vinyl Sleeve Grid"
+              >
+                <LayoutGrid className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("row")}
+                className={`p-1.5 rounded-lg transition-all ${
+                  viewMode === "row" ? "bg-bronze text-gold-champagne shadow-sm" : "text-sonora-muted hover:text-gold-warm"
+                }`}
+                title="Editorial Rows"
+              >
+                <List className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
         </div>
 
         {isMoodLoading ? (
-          <p className="text-xs text-gold-antique animate-pulse">Loading tracks from Audius...</p>
+          <p className="text-xs text-gold-antique animate-pulse">Loading tracks from Studio Catalog...</p>
+        ) : viewMode === "grid" ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            {displayTracks.map((track) => (
+              <SonoraTrackCard
+                key={track.id}
+                track={track}
+                queueContext={displayTracks}
+              />
+            ))}
+          </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            {displayTracks.map((track) => {
-              const isThisPlaying = currentTrack?.id === track.id && isPlaying;
-              return (
-                <div
-                  key={track.id}
-                  onClick={() => playTrack(track, displayTracks)}
-                  className={`flex items-center justify-between p-3.5 rounded-2xl border cursor-pointer group transition-all ${
-                    isThisPlaying
-                      ? "bg-bronze/70 border-gold-antique shadow-gold"
-                      : "bg-charcoal/80 hover:bg-bronze/40 border-gold-fracture/40 hover:border-gold-antique/40"
-                  }`}
-                >
-                  <div className="flex items-center gap-3 overflow-hidden">
-                    <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-gold-antique/20">
-                      <img src={track.coverUrl} alt={track.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                      <div className={`absolute inset-0 bg-black/40 flex items-center justify-center transition-opacity ${
-                        isThisPlaying ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-                      }`}>
-                        <Play className="w-4 h-4 fill-gold-champagne text-gold-champagne" />
-                      </div>
-                    </div>
-                    <div className="overflow-hidden">
-                      <h4 className="text-sm font-medium text-gold-warm group-hover:text-gold-champagne truncate transition-colors">
-                        {track.title}
-                      </h4>
-                      <p className="text-xs text-sonora-muted truncate">{track.artistName}</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2.5 shrink-0">
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-obsidian text-gold-antique border border-gold-antique/20">
-                      Official Master
-                    </span>
-                    <span className="text-xs font-mono text-sonora-muted">
-                      {Math.floor(track.durationSeconds / 60)}:{(track.durationSeconds % 60).toString().padStart(2, "0")}
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {displayTracks.map((track, idx) => (
+              <SonoraTrackRow
+                key={track.id}
+                track={track}
+                index={idx}
+                queueContext={displayTracks}
+              />
+            ))}
           </div>
         )}
       </section>

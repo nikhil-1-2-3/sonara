@@ -5,6 +5,7 @@ import { api } from "../../services/api.js";
 import { usePlayerStore } from "../../stores/playerStore.js";
 import { useAuthStore } from "../../stores/authStore.js";
 import { GoldButton } from "../../components/common/GoldButton.js";
+import { SonoraTrackRow } from "../../components/music/SonoraTrackCard.js";
 
 export const LibraryPage: React.FC = () => {
   const queryClient = useQueryClient();
@@ -143,23 +144,15 @@ export const LibraryPage: React.FC = () => {
       )}
 
       {activeTab === "likes" && (
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           {likedTracks && likedTracks.length > 0 ? (
-            likedTracks.map((track) => (
-              <div
+            likedTracks.map((track, idx) => (
+              <SonoraTrackRow
                 key={track.id}
-                onClick={() => playTrack(track, likedTracks)}
-                className="flex items-center justify-between p-3.5 rounded-2xl bg-charcoal/60 hover:bg-bronze/40 border border-gold-fracture/40 cursor-pointer group transition-all"
-              >
-                <div className="flex items-center gap-3.5">
-                  <img src={track.coverUrl} alt={track.title} className="w-11 h-11 rounded-lg object-cover" />
-                  <div>
-                    <h4 className="text-sm font-medium text-gold-warm group-hover:text-gold-champagne">{track.title}</h4>
-                    <p className="text-xs text-sonora-muted">{track.artistName}</p>
-                  </div>
-                </div>
-                <Play className="w-4 h-4 text-gold-champagne opacity-0 group-hover:opacity-100 transition-opacity" />
-              </div>
+                track={track}
+                index={idx}
+                queueContext={likedTracks}
+              />
             ))
           ) : (
             <div className="text-center py-12 text-sonora-muted text-xs">
@@ -170,23 +163,15 @@ export const LibraryPage: React.FC = () => {
       )}
 
       {activeTab === "history" && (
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           {historyTracks && historyTracks.length > 0 ? (
-            historyTracks.map((track) => (
-              <div
+            historyTracks.map((track, idx) => (
+              <SonoraTrackRow
                 key={track.id}
-                onClick={() => playTrack(track, historyTracks)}
-                className="flex items-center justify-between p-3.5 rounded-2xl bg-charcoal/60 hover:bg-bronze/40 border border-gold-fracture/40 cursor-pointer group transition-all"
-              >
-                <div className="flex items-center gap-3.5">
-                  <img src={track.coverUrl} alt={track.title} className="w-11 h-11 rounded-lg object-cover" />
-                  <div>
-                    <h4 className="text-sm font-medium text-gold-warm group-hover:text-gold-champagne">{track.title}</h4>
-                    <p className="text-xs text-sonora-muted">{track.artistName}</p>
-                  </div>
-                </div>
-                <Play className="w-4 h-4 text-gold-champagne opacity-0 group-hover:opacity-100 transition-opacity" />
-              </div>
+                track={track}
+                index={idx}
+                queueContext={historyTracks}
+              />
             ))
           ) : (
             <div className="text-center py-12 text-sonora-muted text-xs">
