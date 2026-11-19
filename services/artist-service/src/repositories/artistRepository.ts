@@ -107,3 +107,4 @@ export class ArtistRepository {
 }
 
 export const artistRepository = new ArtistRepository();
+

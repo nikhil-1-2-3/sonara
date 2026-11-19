@@ -38,3 +38,4 @@ GRANT ALL PRIVILEGES ON sonora_artist_db.* TO 'sonora_artist_user'@'%';
 GRANT ALL PRIVILEGES ON *.* TO 'root'@'%' WITH GRANT OPTION;
 
 FLUSH PRIVILEGES;
+

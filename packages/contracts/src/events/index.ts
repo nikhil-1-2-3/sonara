@@ -72,3 +72,4 @@ export interface ReviewPublishedEventData {
   targetId: string;
   rating: number;
 }
+

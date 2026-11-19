@@ -38,3 +38,4 @@ export const config = envSchema.parse({
   JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET || "sonora_super_secure_access_secret_change_in_production_32b_min",
   PUBLIC_WEB_URL: process.env.PUBLIC_WEB_URL || "http://localhost:3080",
 });
+

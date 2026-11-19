@@ -17,3 +17,4 @@ router.get("/google", (req, res) => authController.googleOAuth(req, res));
 router.post("/google/mock-login", (req, res) => authController.googleMockLogin(req, res));
 
 export default router;
+

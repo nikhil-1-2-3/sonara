@@ -78,3 +78,4 @@ INSERT IGNORE INTO track_rights (track_id, can_stream_on_demand, can_together_st
 ('trk-006', 1, 1, 0, 'WORLDWIDE', 'Aurelia Vance (Direct Authorization)', 'creative_commons'),
 ('trk-007', 1, 1, 0, 'WORLDWIDE', 'Obsidian Echoes (CC-BY 4.0)', 'creative_commons'),
 ('trk-008', 1, 1, 0, 'WORLDWIDE', 'Solaris Quartet (Open License)', 'creative_commons');
+

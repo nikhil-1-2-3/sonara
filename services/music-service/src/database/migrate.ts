@@ -59,3 +59,4 @@ export async function runMigrations(): Promise<void> {
     connection.release();
   }
 }
+

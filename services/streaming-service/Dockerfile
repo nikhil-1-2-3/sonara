@@ -19,9 +19,9 @@ RUN apk add --no-cache wget
 
 COPY package.json ./
 COPY packages/contracts/package.json ./packages/contracts/package.json
-COPY packages/contracts/dist ./packages/contracts/dist
+COPY --from=builder /app/packages/contracts/dist ./packages/contracts/dist
 COPY services/streaming-service/package.json ./services/streaming-service/package.json
-COPY services/streaming-service/dist ./services/streaming-service/dist
+COPY --from=builder /app/services/streaming-service/dist ./services/streaming-service/dist
 
 RUN npm install --omit=dev --workspace=@sonora/contracts --workspace=@sonora/streaming-service
 
@@ -33,3 +33,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
   CMD wget --spider -q http://localhost:4005/health || exit 1
 
 CMD ["node", "services/streaming-service/dist/index.js"]
+

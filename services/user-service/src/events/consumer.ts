@@ -48,3 +48,4 @@ export async function initRabbitMQConsumer(): Promise<void> {
     console.warn("[User Service] RabbitMQ consumer could not connect (broker offline):", (err as Error).message);
   }
 }
+

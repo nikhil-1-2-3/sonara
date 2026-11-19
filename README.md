@@ -104,3 +104,4 @@ Test coverage includes:
 8. User profiles and follow mechanics
 9. Synchronized public and private rooms in SONORA Together (with leader-only enforcement)
 10. Community reviews, 5-star ratings, and content reporting
+

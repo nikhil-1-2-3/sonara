@@ -9,3 +9,4 @@ router.post("/uploads", (req, res) => artistController.uploadTrack(req, res));
 router.get("/uploads", (req, res) => artistController.getMyUploads(req, res));
 
 export default router;
+

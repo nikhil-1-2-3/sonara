@@ -29,6 +29,7 @@ app.get("/health", async (_req: Request, res: Response) => {
 
 // Mount Routes
 app.use("/api/v1/auth", authRoutes);
+app.use("/", authRoutes);
 
 // Global Error Handler
 app.use((err: Error, _req: Request, res: Response, _next: express.NextFunction) => {
@@ -64,3 +65,4 @@ async function startServer() {
 }
 
 startServer();
+

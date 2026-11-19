@@ -12,3 +12,4 @@ if (root) {
     </React.StrictMode>
   );
 }
+

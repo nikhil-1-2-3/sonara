@@ -23,9 +23,9 @@ RUN apk add --no-cache curl
 # Copy runtime files
 COPY package.json ./
 COPY packages/contracts/package.json ./packages/contracts/package.json
-COPY packages/contracts/dist ./packages/contracts/dist
+COPY --from=builder /app/packages/contracts/dist ./packages/contracts/dist
 COPY services/api-gateway/package.json ./services/api-gateway/package.json
-COPY services/api-gateway/dist ./services/api-gateway/dist
+COPY --from=builder /app/services/api-gateway/dist ./services/api-gateway/dist
 
 # Install production dependencies only
 RUN npm install --omit=dev --workspace=@sonora/contracts --workspace=@sonora/api-gateway
@@ -38,3 +38,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
   CMD curl -f http://localhost:8080/health || exit 1
 
 CMD ["node", "services/api-gateway/dist/index.js"]
+

@@ -19,9 +19,9 @@ RUN apk add --no-cache wget
 
 COPY package.json ./
 COPY packages/contracts/package.json ./packages/contracts/package.json
-COPY packages/contracts/dist ./packages/contracts/dist
+COPY --from=builder /app/packages/contracts/dist ./packages/contracts/dist
 COPY services/together-service/package.json ./services/together-service/package.json
-COPY services/together-service/dist ./services/together-service/dist
+COPY --from=builder /app/services/together-service/dist ./services/together-service/dist
 COPY services/together-service/migrations ./services/together-service/migrations
 
 RUN npm install --omit=dev --workspace=@sonora/contracts --workspace=@sonora/together-service
@@ -34,3 +34,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
   CMD wget --spider -q http://localhost:4006/health || exit 1
 
 CMD ["node", "services/together-service/dist/index.js"]
+

@@ -236,3 +236,4 @@ export const ArtistPortalPage: React.FC = () => {
     </div>
   );
 };
+

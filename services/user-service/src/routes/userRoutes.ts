@@ -11,3 +11,4 @@ router.post("/:userId/follow", (req, res) => userController.followUser(req, res)
 router.delete("/:userId/follow", (req, res) => userController.unfollowUser(req, res));
 
 export default router;
+

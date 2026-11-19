@@ -100,3 +100,4 @@ CREATE TABLE IF NOT EXISTS track_rights (
   PRIMARY KEY (track_id),
   CONSTRAINT fk_rights_track FOREIGN KEY (track_id) REFERENCES tracks (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+

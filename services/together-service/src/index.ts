@@ -40,6 +40,7 @@ app.get("/health", async (_req: Request, res: Response) => {
 });
 
 app.use("/api/v1/together", roomRoutes);
+app.use("/", roomRoutes);
 
 // Global Error Handler
 app.use((err: Error, _req: Request, res: Response, _next: express.NextFunction) => {
@@ -78,3 +79,4 @@ async function startServer() {
 }
 
 startServer();
+

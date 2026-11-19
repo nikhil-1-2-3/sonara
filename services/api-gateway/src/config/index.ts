@@ -35,3 +35,4 @@ export const config = envSchema.parse({
   SOCIAL_SVC_URL: process.env.SOCIAL_SVC_URL || `http://${process.env.SOCIAL_SVC_HOST || "social-service"}:${process.env.SOCIAL_SVC_PORT || 4007}`,
   ARTIST_SVC_URL: process.env.ARTIST_SVC_URL || `http://${process.env.ARTIST_SVC_HOST || "artist-service"}:${process.env.ARTIST_SVC_PORT || 4008}`,
 });
+

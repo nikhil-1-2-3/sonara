@@ -273,3 +273,4 @@ volumes:
     name: sonora_redis_prod_data
   rabbitmq_prod_data:
     name: sonora_rabbitmq_prod_data
+

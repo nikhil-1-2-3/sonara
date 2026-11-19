@@ -28,3 +28,4 @@ export const config = envSchema.parse({
 
   RABBITMQ_URL: process.env.RABBITMQ_URL || `amqp://${process.env.RABBITMQ_DEFAULT_USER || "sonora_broker"}:${process.env.RABBITMQ_DEFAULT_PASS || "sonora_broker_secret"}@${process.env.RABBITMQ_HOST || "localhost"}:${process.env.RABBITMQ_PORT || 5672}`,
 });
+

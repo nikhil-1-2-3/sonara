@@ -44,3 +44,4 @@ export async function publishEvent<T>(routingKey: string, data: T): Promise<void
     console.error(`[Artist Service] Failed to publish event ${routingKey}:`, err);
   }
 }
+

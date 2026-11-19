@@ -9,3 +9,4 @@ router.get("/rooms/:id", (req, res) => roomController.getRoomById(req, res));
 router.post("/rooms/join-code", (req, res) => roomController.joinByCode(req, res));
 
 export default router;
+

@@ -46,3 +46,4 @@ CREATE TABLE IF NOT EXISTS artist_uploads (
   PRIMARY KEY (id),
   INDEX idx_uploads_artist (artist_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+

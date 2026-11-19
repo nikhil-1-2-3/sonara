@@ -65,3 +65,4 @@ CREATE TABLE IF NOT EXISTS room_messages (
 INSERT IGNORE INTO listening_rooms (id, room_code, title, description, privacy, leader_id, leader_name, current_track_id, is_locked, max_capacity) VALUES
 ('room-001', 'OBSIDIAN', 'The Obsidian Chamber', 'Continuous deep ambient, modular tape loops, and spatial resonance.', 'public', 'art-001', 'Kintsugi Sound Lab', 'trk-001', 0, 100),
 ('room-002', 'NOCTURNE', 'Nocturne in Smoked Bronze', 'Intimate felt piano compositions and chamber strings for midnight focus.', 'public', 'art-002', 'Aurelia Vance', 'trk-004', 0, 75);
+

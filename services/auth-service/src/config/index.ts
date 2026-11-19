@@ -54,3 +54,4 @@ export const config = envSchema.parse({
   GOOGLE_CALLBACK_URL: process.env.GOOGLE_CALLBACK_URL,
   PUBLIC_WEB_URL: process.env.PUBLIC_WEB_URL,
 });
+

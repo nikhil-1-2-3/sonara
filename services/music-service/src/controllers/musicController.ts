@@ -156,3 +156,4 @@ export class MusicController {
 }
 
 export const musicController = new MusicController();
+

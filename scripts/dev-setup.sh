@@ -32,3 +32,4 @@ echo "=== SONORA is running ==="
 echo "Web App: http://localhost:3080"
 echo "API Gateway: http://localhost:8080"
 echo "RabbitMQ Management: http://localhost:15672 (user: sonora_broker, pass: sonora_broker_secret)"
+

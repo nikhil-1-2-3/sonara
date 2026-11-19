@@ -20,6 +20,7 @@ app.get("/health", (_req: Request, res: Response) => {
 });
 
 app.use("/api/v1/streaming", streamingRoutes);
+app.use("/", streamingRoutes);
 
 // Global Error Handler
 app.use((err: Error, _req: Request, res: Response, _next: express.NextFunction) => {
@@ -36,3 +37,4 @@ app.use((err: Error, _req: Request, res: Response, _next: express.NextFunction) 
 app.listen(config.PORT, () => {
   console.log(`[SONORA Streaming Service] Listening on port ${config.PORT} [${config.NODE_ENV}]`);
 });
+

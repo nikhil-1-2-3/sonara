@@ -8,3 +8,4 @@ export const KintsugiDivider: React.FC<{ className?: string }> = ({ className = 
     </div>
   );
 };
+

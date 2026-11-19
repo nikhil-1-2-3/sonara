@@ -10,3 +10,4 @@ router.post("/posts", (req, res) => socialController.createPost(req, res));
 router.post("/reports", (req, res) => socialController.submitReport(req, res));
 
 export default router;
+

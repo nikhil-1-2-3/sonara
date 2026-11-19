@@ -19,9 +19,9 @@ RUN apk add --no-cache wget
 
 COPY package.json ./
 COPY packages/contracts/package.json ./packages/contracts/package.json
-COPY packages/contracts/dist ./packages/contracts/dist
+COPY --from=builder /app/packages/contracts/dist ./packages/contracts/dist
 COPY services/user-service/package.json ./services/user-service/package.json
-COPY services/user-service/dist ./services/user-service/dist
+COPY --from=builder /app/services/user-service/dist ./services/user-service/dist
 COPY services/user-service/migrations ./services/user-service/migrations
 
 RUN npm install --omit=dev --workspace=@sonora/contracts --workspace=@sonora/user-service
@@ -34,3 +34,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
   CMD wget --spider -q http://localhost:4002/health || exit 1
 
 CMD ["node", "services/user-service/dist/index.js"]
+

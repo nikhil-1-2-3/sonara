@@ -7,3 +7,4 @@ router.post("/resolve", (req, res) => streamingController.resolve(req, res));
 router.get("/tracks/:id/availability", (req, res) => streamingController.availability(req, res));
 
 export default router;
+

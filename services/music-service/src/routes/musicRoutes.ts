@@ -16,3 +16,4 @@ router.get("/genres", (req, res) => musicController.getGenres(req, res));
 router.get("/internal/tracks/:trackId/rights", (req, res) => musicController.getTrackRights(req, res));
 
 export default router;
+

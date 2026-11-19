@@ -16,3 +16,4 @@ export const config = envSchema.parse({
   MUSIC_SVC_URL: process.env.MUSIC_SVC_URL || `http://${process.env.MUSIC_SVC_HOST || "music-service"}:${process.env.MUSIC_SVC_PORT || 4003}`,
   STREAMING_KEY_SECRET: process.env.STREAMING_KEY_SECRET || "sonora_streaming_token_sign_key_32_bytes_min",
 });
+

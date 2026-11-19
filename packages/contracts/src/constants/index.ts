@@ -48,3 +48,4 @@ export enum AudioQuality {
   HIGH = "320kbps",
   LOSSLESS = "flac"
 }
+

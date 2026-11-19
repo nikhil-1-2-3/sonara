@@ -269,6 +269,21 @@ services:
       mysql:
         condition: service_healthy
 
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: sonora_frontend
+    restart: unless-stopped
+    ports:
+      - "3080:80"
+    networks:
+      - sonora_public
+      - sonora_internal
+    depends_on:
+      - api-gateway
+      - together-service
+
 networks:
   sonora_public:
     name: sonora_public
@@ -284,3 +299,4 @@ volumes:
     name: sonora_redis_data
   rabbitmq_data:
     name: sonora_rabbitmq_data
+

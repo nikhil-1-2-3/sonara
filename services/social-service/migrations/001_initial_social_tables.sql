@@ -74,3 +74,4 @@ INSERT IGNORE INTO music_reviews (id, user_id, username, display_name, avatar_ur
 INSERT IGNORE INTO community_posts (id, user_id, username, display_name, avatar_url, content, attached_track_id, like_count, comment_count) VALUES
 ('post-001', 'usr-001', 'elena_sound', 'Elena Rostova', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80', 'Hosting a late-night ambient listening session in SONORA Together at midnight. Exploring analog modular works and room reverberation. Join room #MIDNIGHT-GOLD.', 'trk-001', 35, 7),
 ('post-002', 'usr-002', 'julian_notes', 'Julian Vane', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80', 'If anyone is looking for deep concentration music while designing or coding, "Fractured Solitude" is an essential listen.', 'trk-004', 42, 5);
+

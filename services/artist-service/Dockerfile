@@ -19,9 +19,9 @@ RUN apk add --no-cache wget
 
 COPY package.json ./
 COPY packages/contracts/package.json ./packages/contracts/package.json
-COPY packages/contracts/dist ./packages/contracts/dist
+COPY --from=builder /app/packages/contracts/dist ./packages/contracts/dist
 COPY services/artist-service/package.json ./services/artist-service/package.json
-COPY services/artist-service/dist ./services/artist-service/dist
+COPY --from=builder /app/services/artist-service/dist ./services/artist-service/dist
 COPY services/artist-service/migrations ./services/artist-service/migrations
 
 RUN npm install --omit=dev --workspace=@sonora/contracts --workspace=@sonora/artist-service
@@ -34,3 +34,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
   CMD wget --spider -q http://localhost:4008/health || exit 1
 
 CMD ["node", "services/artist-service/dist/index.js"]
+

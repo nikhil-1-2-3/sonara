@@ -55,11 +55,11 @@ app.get("/health", (_req: Request, res: Response) => {
 });
 
 // Proxy route helper
-const createServiceProxy = (target: string, pathRewritePattern: RegExp, replacement: string) => {
+const createServiceProxy = (pathFilter: string, target: string) => {
   return createProxyMiddleware({
     target,
     changeOrigin: true,
-    pathRewrite: (path) => path.replace(pathRewritePattern, replacement),
+    pathFilter,
     on: {
       error: (err, _req, res) => {
         console.error(`[Gateway Proxy Error] Target: ${target}`, err);
@@ -79,14 +79,14 @@ const createServiceProxy = (target: string, pathRewritePattern: RegExp, replacem
 };
 
 // Route Registrations to Downstream Microservices
-app.use("/api/v1/auth", createServiceProxy(config.AUTH_SVC_URL, /^\/api\/v1\/auth/, "/api/v1/auth"));
-app.use("/api/v1/users", createServiceProxy(config.USER_SVC_URL, /^\/api\/v1\/users/, "/api/v1/users"));
-app.use("/api/v1/music", createServiceProxy(config.MUSIC_SVC_URL, /^\/api\/v1\/music/, "/api/v1/music"));
-app.use("/api/v1/playlists", createServiceProxy(config.PLAYLIST_SVC_URL, /^\/api\/v1\/playlists/, "/api/v1/playlists"));
-app.use("/api/v1/streaming", createServiceProxy(config.STREAMING_SVC_URL, /^\/api\/v1\/streaming/, "/api/v1/streaming"));
-app.use("/api/v1/together", createServiceProxy(config.TOGETHER_SVC_URL, /^\/api\/v1\/together/, "/api/v1/together"));
-app.use("/api/v1/social", createServiceProxy(config.SOCIAL_SVC_URL, /^\/api\/v1\/social/, "/api/v1/social"));
-app.use("/api/v1/artists", createServiceProxy(config.ARTIST_SVC_URL, /^\/api\/v1\/artists/, "/api/v1/artists"));
+app.use(createServiceProxy("/api/v1/auth", config.AUTH_SVC_URL));
+app.use(createServiceProxy("/api/v1/users", config.USER_SVC_URL));
+app.use(createServiceProxy("/api/v1/music", config.MUSIC_SVC_URL));
+app.use(createServiceProxy("/api/v1/playlists", config.PLAYLIST_SVC_URL));
+app.use(createServiceProxy("/api/v1/streaming", config.STREAMING_SVC_URL));
+app.use(createServiceProxy("/api/v1/together", config.TOGETHER_SVC_URL));
+app.use(createServiceProxy("/api/v1/social", config.SOCIAL_SVC_URL));
+app.use(createServiceProxy("/api/v1/artists", config.ARTIST_SVC_URL));
 
 // 404 Handler
 app.use((_req: Request, res: Response) => {
@@ -102,3 +102,4 @@ app.use((_req: Request, res: Response) => {
 app.listen(config.PORT, () => {
   console.log(`[SONORA Gateway] Ingress server active on port ${config.PORT} [${config.NODE_ENV}]`);
 });
+

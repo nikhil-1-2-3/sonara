@@ -433,3 +433,4 @@ export const TogetherPage: React.FC = () => {
     </div>
   );
 };
+

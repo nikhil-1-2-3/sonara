@@ -61,3 +61,4 @@ CREATE TABLE IF NOT EXISTS listening_history (
   PRIMARY KEY (id),
   INDEX idx_history_user (user_id, played_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
