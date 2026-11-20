@@ -290,31 +290,31 @@ export const VinylTurntableHero: React.FC = () => {
           
           {/* Poetic Subheading & Audio Engine Status */}
           <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-charcoal/70 backdrop-blur-xl border border-gold-antique/30 shadow-lg text-[10px] font-mono tracking-widest text-gold-champagne uppercase">
-              <span className={`w-2 h-2 rounded-full ${isPlaying ? "bg-gold-champagne animate-ping" : "bg-gold-antique/60"}`} />
-              <Sparkles className="w-3 h-3 text-gold-antique" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#ccff00]/10 backdrop-blur-xl border border-[#ccff00]/40 shadow-[0_0_20px_rgba(204,255,0,0.25)] text-[10px] font-mono font-bold tracking-widest text-[#ccff00] uppercase">
+              <span className={`w-2 h-2 rounded-full ${isPlaying ? "bg-[#ccff00] animate-ping" : "bg-[#a3e635]/60"}`} />
+              <Sparkles className="w-3 h-3 text-[#ccff00]" />
               <span>SONORA ARCHIVAL MASTER • 24-BIT LOSSLESS</span>
             </div>
 
-            <span className="font-pepita text-xl sm:text-2xl text-gold-champagne/90 tracking-wide hidden sm:inline">
+            <span className="font-pepita text-xl sm:text-2xl text-[#a3e635] tracking-wide hidden sm:inline drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
               A universe sculpted from sound
             </span>
           </div>
 
           {/* Grand Master Title in Reporter Chisel Serif */}
           <div className="space-y-2">
-            <h1 className="font-reporter text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.04] text-gold-warm">
-              <span className="bg-clip-text text-transparent bg-gradient-to-r from-gold-champagne via-[#F3EEE3] to-gold-antique">
+            <h1 className="font-reporter text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.04] text-white">
+              <span className="bg-clip-text text-transparent bg-gradient-to-r from-[#ccff00] via-[#a3e635] to-[#4ade80] drop-shadow-[0_4px_20px_rgba(204,255,0,0.3)]">
                 {activeTrack.title}
               </span>
             </h1>
 
-            <p className="text-xl sm:text-2xl font-light text-sonora-muted/90 font-sans tracking-wide">
+            <p className="text-xl sm:text-2xl font-light text-[#f0fdf4] font-sans tracking-wide">
               {activeTrack.artistName}
             </p>
 
             {activeTrack.albumTitle && (
-              <p className="text-xs font-mono text-gold-antique/70 tracking-widest uppercase pt-1">
+              <p className="text-xs font-mono text-[#a3e635]/80 tracking-widest uppercase pt-1">
                 Archival Record • {activeTrack.albumTitle}
               </p>
             )}
@@ -323,7 +323,7 @@ export const VinylTurntableHero: React.FC = () => {
           {/* 3. Frosted Glass Acoustic Console (Glassmorphism Effect Panel) */}
           <div className="relative p-5 sm:p-6 rounded-3xl backdrop-blur-2xl bg-white/[0.025] border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.7)] max-w-xl space-y-5">
             {/* Ambient Glass Highlight Line */}
-            <div className="absolute top-0 left-8 right-8 h-[1px] bg-gradient-to-r from-transparent via-gold-champagne/40 to-transparent pointer-events-none" />
+            <div className="absolute top-0 left-8 right-8 h-[1px] bg-gradient-to-r from-transparent via-[#ccff00]/50 to-transparent pointer-events-none" />
 
             {/* Scrubber Progress Bar */}
             <div className="space-y-2">
@@ -337,18 +337,18 @@ export const VinylTurntableHero: React.FC = () => {
                 }}
               >
                 <div
-                  className="absolute left-0 top-0 bottom-0 bg-gradient-to-r from-gold-antique via-gold-champagne to-gold-warm rounded-full transition-all shadow-[0_0_10px_rgba(224,197,139,0.5)]"
+                  className="absolute left-0 top-0 bottom-0 bg-gradient-to-r from-[#84cc16] via-[#ccff00] to-[#4ade80] rounded-full transition-all shadow-[0_0_12px_rgba(204,255,0,0.5)]"
                   style={{ width: `${progressPercent}%` }}
                 />
                 <div
-                  className="absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-gold-warm border-2 border-obsidian shadow-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="absolute top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-[#ccff00] border-2 border-obsidian shadow-[0_0_10px_#ccff00] opacity-0 group-hover:opacity-100 transition-opacity"
                   style={{ left: `calc(${progressPercent}% - 8px)` }}
                 />
               </div>
 
               <div className="flex justify-between text-xs font-mono text-sonora-muted/90">
                 <span>{formatTime(currentTime)}</span>
-                <span className="text-gold-antique/80">
+                <span className="text-[#a3e635]/90 font-medium">
                   {isPlaying ? "LIVE ANALOG TURNTABLE ENGAGED" : "TURNTABLE READY"}
                 </span>
                 <span>{formatTime(duration)}</span>
@@ -357,10 +357,10 @@ export const VinylTurntableHero: React.FC = () => {
 
             {/* Tactile Controls Ribbon */}
             <div className="flex flex-wrap items-center gap-3.5 pt-1">
-              {/* Primary Stream Master Pill */}
+              {/* Primary Stream Master Pill with Neon Yellow-Green Gradient */}
               <button
                 onClick={handleDiscClick}
-                className="px-8 py-3.5 rounded-full bg-gradient-to-r from-gold-antique via-gold-champagne to-gold-antique text-obsidian font-semibold text-sm sm:text-base flex items-center gap-3 hover:scale-105 active:scale-95 transition-all shadow-gold hover:shadow-gold-lg cursor-pointer"
+                className="px-8 py-3.5 rounded-full bg-gradient-to-r from-[#ccff00] via-[#a3e635] to-[#ccff00] text-obsidian font-bold text-sm sm:text-base flex items-center gap-3 hover:scale-105 active:scale-95 transition-all shadow-[0_0_25px_rgba(204,255,0,0.4)] hover:shadow-[0_0_35px_rgba(204,255,0,0.6)] cursor-pointer"
               >
                 {isPlaying ? (
                   <>
@@ -378,26 +378,28 @@ export const VinylTurntableHero: React.FC = () => {
               {/* "Spin Random Master" Dice Button */}
               <button
                 onClick={handleSpinRandom}
-                className="px-5 py-3.5 rounded-full bg-charcoal/80 hover:bg-bronze/60 border border-gold-antique/30 hover:border-gold-champagne text-gold-champagne text-xs sm:text-sm font-mono flex items-center gap-2.5 transition-all shadow-md group cursor-pointer"
+                className="px-5 py-3.5 rounded-full bg-charcoal/80 hover:bg-[#182012] border border-[#a3e635]/40 hover:border-[#ccff00] text-[#ccff00] text-xs sm:text-sm font-mono font-medium flex items-center gap-2.5 transition-all shadow-md group cursor-pointer"
                 title="Spin a Random Famous Master Recording"
               >
-                <Dices className="w-4 h-4 text-gold-antique group-hover:rotate-180 transition-transform duration-500" />
+                <Dices className="w-4 h-4 text-[#ccff00] group-hover:rotate-180 transition-transform duration-500" />
                 <span>SPIN RANDOM MASTER</span>
               </button>
 
               {/* Heart / Library Favorite Button */}
               <button
                 onClick={handleLike}
-                className={`p-3.5 rounded-full border border-gold-antique/30 hover:border-gold-champagne transition-all cursor-pointer ${
-                  isLiked ? "bg-bronze text-gold-antique shadow-gold" : "bg-charcoal/60 text-sonora-muted hover:text-gold-warm"
+                className={`p-3.5 rounded-full border transition-all cursor-pointer ${
+                  isLiked 
+                    ? "bg-[#ccff00]/20 border-[#ccff00] text-[#ccff00] shadow-[0_0_15px_rgba(204,255,0,0.4)]" 
+                    : "bg-charcoal/60 border-white/10 text-sonora-muted hover:text-[#ccff00] hover:border-[#ccff00]/40"
                 }`}
                 title="Save to Library"
               >
-                <Heart className={`w-4 h-4 ${isLiked ? "fill-gold-antique" : ""}`} />
+                <Heart className={`w-4 h-4 ${isLiked ? "fill-[#ccff00]" : ""}`} />
               </button>
             </div>
 
-            {/* Dynamic Glass Equalizer Frequency Visualizer */}
+            {/* Dynamic Glass Equalizer Frequency Visualizer with Neon Yellow-Green Gradient */}
             <div className="flex items-center justify-between pt-2 border-t border-white/[0.06]">
               <div className="flex items-end gap-1 h-7">
                 {[35, 75, 45, 90, 60, 30, 85, 40, 70, 95, 50, 30, 80, 55, 65, 90, 45, 75, 60, 85].map((h, i) => (
@@ -405,8 +407,8 @@ export const VinylTurntableHero: React.FC = () => {
                     key={i}
                     className={`w-1 rounded-full transition-all duration-300 ${
                       isPlaying 
-                        ? "bg-gradient-to-t from-gold-antique to-gold-champagne shadow-[0_0_8px_rgba(224,197,139,0.4)]" 
-                        : "bg-gold-antique/20 h-1.5"
+                        ? "bg-gradient-to-t from-[#84cc16] to-[#ccff00] shadow-[0_0_10px_rgba(204,255,0,0.5)]" 
+                        : "bg-[#a3e635]/20 h-1.5"
                     }`}
                     style={{
                       height: isPlaying ? `${Math.max(12, h * (0.6 + 0.4 * Math.sin((currentTime * 4) + i)))}%` : "4px",
@@ -417,8 +419,8 @@ export const VinylTurntableHero: React.FC = () => {
               </div>
 
               <div className="flex items-center gap-2 text-[11px] font-mono text-sonora-muted/80">
-                <span className="w-1.5 h-1.5 rounded-full bg-gold-antique animate-pulse" />
-                <span>Lossless 320kbps • Genuine Studio Master</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#ccff00] animate-pulse" />
+                <span className="text-[#a3e635]">Lossless 320kbps • Genuine Studio Master</span>
               </div>
             </div>
           </div>
