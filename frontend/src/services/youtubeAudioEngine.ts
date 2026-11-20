@@ -245,6 +245,10 @@ class YouTubeAudioEngine {
     }
   }
 
+  getCurrentVideoId(): string | null {
+    return this.currentVideoId;
+  }
+
   onTimeUpdate(cb: (current: number, total: number) => void) {
     this.onTimeUpdateCallback = cb;
   }

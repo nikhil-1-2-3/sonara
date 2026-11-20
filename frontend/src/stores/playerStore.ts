@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { TrackSummary, AudioQuality, RightsType } from "@sonora/contracts";
 import { ytAudio } from "../services/youtubeAudioEngine.js";
 import { api } from "../services/api.js";
+import { useUserTasteStore } from "./userTasteStore.js";
 
 const STORAGE_KEY = "sonora_player_persistence_v2";
 
@@ -279,6 +280,11 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       duration: track.durationSeconds || 0,
     });
 
+    // Record interaction in User Taste Profile & Listening History
+    try {
+      useUserTasteStore.getState().recordListen(track);
+    } catch {}
+
     // Check if YouTube genuine studio track
     if (isYouTubeTrack(track)) {
       // Pause HTML5 audio if playing
@@ -325,25 +331,18 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     const track = get().currentTrack;
     if (!track) return;
 
-    if (isYouTubeTrack(track)) {
-      if (get().isPlaying) {
-        ytAudio.pause();
-      } else {
-        ytAudio.resume();
-      }
+    if (get().isPlaying) {
+      get().pause();
     } else {
-      const audio = get().audioElement;
-      if (!audio) return;
-      if (get().isPlaying) {
-        audio.pause();
-      } else {
-        audio.play().catch(() => {});
-      }
+      get().resume();
     }
   },
 
   pause: () => {
     const track = get().currentTrack;
+    set({ isPlaying: false });
+    savePersistedState({ isPlaying: false });
+
     if (track && isYouTubeTrack(track)) {
       ytAudio.pause();
     } else {
@@ -354,11 +353,27 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
 
   resume: () => {
     const track = get().currentTrack;
-    if (track && isYouTubeTrack(track)) {
-      ytAudio.resume();
+    if (!track) return;
+
+    set({ isPlaying: true, isLoading: false });
+    savePersistedState({ isPlaying: true });
+
+    if (isYouTubeTrack(track)) {
+      // If no video is currently loaded in engine or video changed, load and play immediately
+      if (!ytAudio.getCurrentVideoId() || ytAudio.getCurrentVideoId() !== track.id) {
+        ytAudio.play(track.id, get().currentTime || 0);
+      } else {
+        ytAudio.resume();
+      }
     } else {
       const audio = get().audioElement;
-      if (audio) audio.play().catch(() => {});
+      if (audio) {
+        if (!audio.src) {
+          audio.src = track.audioUrl || `/api/v1/streaming/stream/${track.id}`;
+          audio.currentTime = get().currentTime || 0;
+        }
+        audio.play().catch(() => {});
+      }
     }
   },
 

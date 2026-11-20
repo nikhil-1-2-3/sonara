@@ -1,7 +1,9 @@
 import React, { useState } from "react";
-import { Play, Pause, Plus, Heart, Disc, Volume2 } from "lucide-react";
+import { motion } from "framer-motion";
+import { Play, Pause, Plus, Heart, Disc, Volume2, Sparkles } from "lucide-react";
 import { TrackSummary } from "@sonora/contracts";
 import { usePlayerStore } from "../../stores/playerStore.js";
+import { useUserTasteStore } from "../../stores/userTasteStore.js";
 import { api } from "../../services/api.js";
 
 function formatDuration(seconds: number): string {
@@ -30,9 +32,10 @@ export const SonoraTrackCard: React.FC<SonoraTrackCardProps> = ({
   showVinylPeek = true,
 }) => {
   const { currentTrack, isPlaying, playTrack, togglePlay, addToQueue } = usePlayerStore();
-  const [isLiked, setIsLiked] = useState(false);
+  const { isLiked: checkIsLiked, recordLike } = useUserTasteStore();
   const [isHovered, setIsHovered] = useState(false);
 
+  const isLiked = checkIsLiked(track.id);
   const isThisPlaying = currentTrack?.id === track.id && isPlaying;
   const isThisCurrent = currentTrack?.id === track.id;
 
@@ -47,12 +50,11 @@ export const SonoraTrackCard: React.FC<SonoraTrackCardProps> = ({
 
   const handleLikeClick = async (e: React.MouseEvent) => {
     e.stopPropagation();
+    const newLikedState = !isLiked;
+    recordLike(track, newLikedState);
     try {
-      const res = await api.toggleLike(track.id);
-      setIsLiked(res.isLiked);
-    } catch {
-      setIsLiked(!isLiked);
-    }
+      await api.toggleLike(track.id);
+    } catch {}
   };
 
   const handleQueueClick = (e: React.MouseEvent) => {
