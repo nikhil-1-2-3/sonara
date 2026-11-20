@@ -18,7 +18,7 @@ import { useAuthStore } from "../../stores/authStore.js";
 import { useUserTasteStore } from "../../stores/userTasteStore.js";
 import { KintsugiDivider } from "../../components/common/KintsugiDivider.js";
 import { SonoraTrackCard } from "../../components/music/SonoraTrackCard.js";
-import { NightyRetroStudioHero } from "./components/NightyRetroStudioHero.js";
+import { DiscoLightHero } from "./components/DiscoLightHero.js";
 import { FAMOUS_MASTER_HITS } from "./components/MasterStudioHero.js";
 import { KineticMarqueeRibbon } from "./components/KineticMarqueeRibbon.js";
 import { AnimatedMoodBoxes } from "./components/AnimatedMoodBoxes.js";
@@ -50,9 +50,9 @@ export const HomePage: React.FC = () => {
   return (
     <div className="space-y-24 sm:space-y-36 pb-48 max-w-7xl mx-auto px-6 sm:px-10 lg:px-12 pt-6">
       
-      {/* 1. AUTHENTIC RETRO STUDIO HERO IN NIGHTY TYPEFACE & NEON LIGHT YELLOW */}
+      {/* 1. AUTHENTIC RETRO HERO: LEFT TEXT STACK & RIGHT 3D DISCO LIGHT WITH RADIANT LIGHT BEAMS */}
       <section className="relative">
-        <NightyRetroStudioHero />
+        <DiscoLightHero />
       </section>
 
       {/* 2. KINETIC SOUND RIBBON (Gliding Infinite Masters in Continuous Motion) */}

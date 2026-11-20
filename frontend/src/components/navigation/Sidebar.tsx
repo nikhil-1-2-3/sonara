@@ -28,10 +28,10 @@ export const Sidebar: React.FC = () => {
     <aside className="hidden md:flex flex-col items-center w-20 hover:w-56 transition-all duration-300 ease-in-out bg-obsidian-light border-r border-gold-fracture/40 py-6 z-30 select-none group">
       {/* Brand Monogram */}
       <Link to="/" className="flex items-center gap-3 px-4 mb-8">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-bronze to-obsidian border border-gold-antique/40 flex items-center justify-center shadow-gold shrink-0">
-          <span className="font-editorial text-lg font-bold text-gold-champagne tracking-wider">S</span>
+        <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 overflow-hidden">
+          <img src="/logo.png" alt="Sonora Logo" className="w-full h-full object-contain filter drop-shadow-[0_0_12px_rgba(250,255,0,0.3)]" />
         </div>
-        <span className="font-editorial font-bold text-lg tracking-widest text-gold-warm opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">
+        <span className="font-nighty font-bold text-2xl tracking-wider text-[#FAFF00] opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap">
           SONORA
         </span>
       </Link>
