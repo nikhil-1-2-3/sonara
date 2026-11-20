@@ -18,12 +18,41 @@ interface PersistedState {
   isRepeat: boolean;
 }
 
+const ID_MIGRATION: Record<string, string> = {
+  "r_0Jj33qCX8": "LK7-_dgAVQE", // Tauba Tauba
+  "IJq0ywgH7Gk": "Umqb9KENgmk", // Tum Hi Ho
+  "n_FCrCQ6-9U": "C9OmyNRyz4E", // 295
+  "D-YDEusLEW8": "34Na4j8AVgA", // Starboy
+  "vxT8u6Y4q5U": "GWNrPJyRTcA", // Chuttamalle
+  "gvyUuxdRdR4": "iAIBF2ngbWY", // Pehle Bhi Main
+  "cl0a3i2wFcc": "mH_LFkWxpI0", // Lover
+};
+
 function loadPersistedState(): PersistedState | null {
   if (typeof window === "undefined") return null;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    return JSON.parse(raw);
+    const state: PersistedState = JSON.parse(raw);
+    if (state.currentTrack && ID_MIGRATION[state.currentTrack.id]) {
+      state.currentTrack.id = ID_MIGRATION[state.currentTrack.id];
+      state.currentTrack.coverUrl = `https://i.ytimg.com/vi/${state.currentTrack.id}/hq720.jpg`;
+      state.currentTrack.audioUrl = `https://www.youtube.com/watch?v=${state.currentTrack.id}`;
+    }
+    if (state.queue && Array.isArray(state.queue)) {
+      state.queue = state.queue.map(t => {
+        if (ID_MIGRATION[t.id]) {
+          return {
+            ...t,
+            id: ID_MIGRATION[t.id],
+            coverUrl: `https://i.ytimg.com/vi/${ID_MIGRATION[t.id]}/hq720.jpg`,
+            audioUrl: `https://www.youtube.com/watch?v=${ID_MIGRATION[t.id]}`,
+          };
+        }
+        return t;
+      });
+    }
+    return state;
   } catch {
     return null;
   }
@@ -45,7 +74,7 @@ const DEFAULT_INITIAL_TRACK: TrackSummary = {
   artistId: "art-arijit-singh",
   artistName: "Arijit Singh & Pritam",
   albumTitle: "Brahmāstra: Part One – Shiva",
-  coverUrl: "https://i.ytimg.com/vi/BddP6PYo2gs/hqdefault.jpg",
+  coverUrl: "https://i.ytimg.com/vi/BddP6PYo2gs/hq720.jpg",
   audioUrl: "https://www.youtube.com/watch?v=BddP6PYo2gs",
   audioQuality: AudioQuality.LOSSLESS,
   licenseType: RightsType.EXCLUSIVE_LICENSE,
@@ -141,6 +170,17 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         set({ isPlaying: playing, isLoading: false });
         savePersistedState({ isPlaying: playing });
       }
+    });
+
+    ytAudio.onError((code, videoId) => {
+      console.warn("[PlayerStore Received YouTube Error]", code, "for video:", videoId);
+      set({ isLoading: false });
+      // If embed error 150/101/100, wait briefly and try next track without fast cascading loops
+      setTimeout(() => {
+        if (get().isPlaying) {
+          get().nextTrack();
+        }
+      }, 1500);
     });
 
     // Window beforeunload listener captures the exact current playback position
