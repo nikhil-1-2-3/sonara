@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { TrackSummary, AudioQuality, RightsType } from "@sonora/contracts";
-import { ytAudio } from "../services/youtubeAudioEngine.js";
+import { ytAudio, YouTubeAudioEngine } from "../services/youtubeAudioEngine.js";
 import { api } from "../services/api.js";
 import { useUserTasteStore } from "./userTasteStore.js";
 
@@ -87,8 +87,8 @@ function isYouTubeTrack(track: TrackSummary): boolean {
   if (track.audioUrl && (track.audioUrl.includes("youtube.com") || track.audioUrl.includes("youtu.be"))) {
     return true;
   }
-  // Standard YouTube video IDs are 11 characters (e.g. BddP6PYo2gs, 4NRXx6U8ABQ)
-  return /^[a-zA-Z0-9_-]{11}$/.test(track.id);
+  const cleanId = YouTubeAudioEngine.extractVideoId(track.id);
+  return /^[a-zA-Z0-9_-]{11}$/.test(cleanId);
 }
 
 interface PlayerState {
@@ -242,7 +242,8 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     // In case browser policy blocked autoplay on refresh, resume on first user interaction
     const handleFirstInteraction = () => {
       if (!get().isPlaying && isYouTubeTrack(track)) {
-        ytAudio.play(track.id, get().currentTime || startSec);
+        const ytId = YouTubeAudioEngine.extractVideoId(track.audioUrl || "") || YouTubeAudioEngine.extractVideoId(track.id);
+        ytAudio.play(ytId || track.id, get().currentTime || startSec);
         set({ isPlaying: true });
       }
       window.removeEventListener("click", handleFirstInteraction);
@@ -291,7 +292,8 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       const audio = get().audioElement;
       if (audio) audio.pause();
 
-      ytAudio.play(track.id, startSeconds);
+      const ytId = YouTubeAudioEngine.extractVideoId(track.audioUrl || "") || YouTubeAudioEngine.extractVideoId(track.id);
+      ytAudio.play(ytId || track.id, startSeconds);
     } else {
       // Standard MP3 audio
       ytAudio.pause();
@@ -359,9 +361,10 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     savePersistedState({ isPlaying: true });
 
     if (isYouTubeTrack(track)) {
+      const ytId = YouTubeAudioEngine.extractVideoId(track.audioUrl || "") || YouTubeAudioEngine.extractVideoId(track.id);
       // If no video is currently loaded in engine or video changed, load and play immediately
-      if (!ytAudio.getCurrentVideoId() || ytAudio.getCurrentVideoId() !== track.id) {
-        ytAudio.play(track.id, get().currentTime || 0);
+      if (!ytAudio.getCurrentVideoId() || ytAudio.getCurrentVideoId() !== ytId) {
+        ytAudio.play(ytId || track.id, get().currentTime || 0);
       } else {
         ytAudio.resume();
       }

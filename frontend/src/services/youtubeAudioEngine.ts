@@ -7,6 +7,18 @@ declare global {
 }
 
 class YouTubeAudioEngine {
+  public static extractVideoId(input: string): string {
+    if (!input) return "";
+    const match = input.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
+    if (match) return match[1];
+    if (input.includes("_")) {
+      const part = input.split("_")[0];
+      if (/^[\w-]{11}$/.test(part)) return part;
+    }
+    if (/^[\w-]{11}$/.test(input)) return input;
+    return input;
+  }
+
   private player: any = null;
   private isReady = false;
   private timer: any = null;
@@ -165,13 +177,14 @@ class YouTubeAudioEngine {
   }
 
   play(videoId: string, startSeconds = 0) {
+    const cleanId = YouTubeAudioEngine.extractVideoId(videoId);
     this.init();
-    this.currentVideoId = videoId;
+    this.currentVideoId = cleanId;
     this.hasTriggeredEnded = false;
     this.isTransitioning = true;
 
     if (!this.isReady || !this.player || !this.player.loadVideoById) {
-      this.pendingVideoId = videoId;
+      this.pendingVideoId = cleanId;
       this.pendingStartSeconds = startSeconds;
       return;
     }
@@ -181,7 +194,7 @@ class YouTubeAudioEngine {
       try {
         if (this.player && this.player.loadVideoById) {
           this.player.loadVideoById({
-            videoId,
+            videoId: cleanId,
             startSeconds: Math.max(0, Math.floor(startSeconds)),
           });
           if (this.player.unMute) {
@@ -263,4 +276,5 @@ class YouTubeAudioEngine {
 }
 
 export const ytAudio = new YouTubeAudioEngine();
+export { YouTubeAudioEngine };
 
