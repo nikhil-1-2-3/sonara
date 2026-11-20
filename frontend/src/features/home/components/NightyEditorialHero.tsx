@@ -16,6 +16,7 @@ import { useAuthStore } from "../../../stores/authStore.js";
 import { useUserTasteStore } from "../../../stores/userTasteStore.js";
 import { api } from "../../../services/api.js";
 import { FAMOUS_MASTER_HITS } from "./MasterStudioHero.js";
+import { FluidNeonStreamer } from "./FluidNeonStreamer.js";
 
 function formatTime(seconds: number): string {
   if (isNaN(seconds) || seconds < 0) return "0:00";
@@ -82,6 +83,9 @@ export const NightyEditorialHero: React.FC = () => {
       {/* Ambient Atmospheric Glow (No rigid box borders) */}
       <div className="absolute top-1/4 -left-32 w-96 h-96 rounded-full bg-[#FAFF00]/5 blur-[120px] pointer-events-none" />
       <div className="absolute top-1/3 right-0 w-[30rem] h-[30rem] rounded-full bg-[#FAFF00]/4 blur-[140px] pointer-events-none" />
+
+      {/* Tailed Lengthy Fluid Ribbon (Dim Neon Green, Weaving All Around the Letters) */}
+      <FluidNeonStreamer />
 
       <div className="max-w-5xl space-y-8 text-left relative z-10">
         
@@ -226,3 +230,4 @@ export const NightyEditorialHero: React.FC = () => {
     </div>
   );
 };
+
