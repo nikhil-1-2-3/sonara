@@ -78,16 +78,16 @@ export const NightyEditorialHero: React.FC = () => {
   const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
 
   return (
-    <div className="relative w-full select-none pt-4 pb-8 sm:pb-16 overflow-hidden">
+    <div className="relative w-full select-none pt-2 pb-8 sm:pb-16 overflow-hidden min-h-[580px] sm:min-h-[660px] flex items-center">
       
       {/* Ambient Atmospheric Glow (No rigid box borders) */}
       <div className="absolute top-1/4 -left-32 w-96 h-96 rounded-full bg-[#FAFF00]/5 blur-[120px] pointer-events-none" />
       <div className="absolute top-1/3 right-0 w-[30rem] h-[30rem] rounded-full bg-[#FAFF00]/4 blur-[140px] pointer-events-none" />
 
-      {/* Tailed Lengthy Fluid Ribbon (Dim Neon Green, Weaving All Around the Letters) */}
+      {/* Voluminous Tailed Fluid Ribbon (Dim Neon Green, Weaving In Between the Letter Gaps) */}
       <FluidNeonStreamer />
 
-      <div className="max-w-5xl space-y-8 text-left relative z-10">
+      <div className="w-full space-y-8 text-left relative z-10">
         
         {/* Top Retro Strip: NEW PRES. • Sonora Studio Oval Badge • 9S ALTER VERS */}
         <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm font-mono font-bold tracking-widest text-[#FAFF00] uppercase border-b border-white/10 pb-4">

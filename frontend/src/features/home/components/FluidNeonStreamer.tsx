@@ -5,6 +5,7 @@ interface FluidPoint {
   y: number;
   dx: number;
   dy: number;
+  z: number;
   age: number;
 }
 
@@ -14,7 +15,6 @@ interface FluidDroplet {
   vx: number;
   vy: number;
   size: number;
-  alpha: number;
   maxLife: number;
   life: number;
 }
@@ -31,44 +31,59 @@ export const FluidNeonStreamer: React.FC = () => {
 
     let animationFrameId: number;
     let width = (canvas.width = canvas.parentElement?.clientWidth || window.innerWidth);
-    let height = (canvas.height = canvas.parentElement?.clientHeight || 650);
+    let height = (canvas.height = canvas.parentElement?.clientHeight || 750);
 
     const handleResize = () => {
       if (!canvas) return;
       width = canvas.width = canvas.parentElement?.clientWidth || window.innerWidth;
-      height = canvas.height = canvas.parentElement?.clientHeight || 650;
+      height = canvas.height = canvas.parentElement?.clientHeight || 750;
     };
 
     window.addEventListener("resize", handleResize);
 
-    // Trail parameters for the lengthy fluid streamer
-    const MAX_TRAIL = 150;
+    // Large, voluminous fluid streamer (200 points for extra lengthy tail)
+    const MAX_TRAIL = 200;
     const trail: FluidPoint[] = [];
     const droplets: FluidDroplet[] = [];
 
     let time = 0;
-    let prevX = width * 0.5;
-    let prevY = height * 0.45;
+    let prevX = width * 0.35;
+    let prevY = height * 0.35;
 
-    // Pre-populate trail to avoid abrupt startup
+    // Pre-populate trail
     for (let i = 0; i < MAX_TRAIL; i++) {
-      trail.push({ x: prevX, y: prevY, dx: 0, dy: 0, age: i });
+      trail.push({ x: prevX, y: prevY, dx: 0, dy: 0, z: 0, age: i });
     }
 
     const render = () => {
-      time += 0.018;
+      time += 0.016;
 
       ctx.clearRect(0, 0, width, height);
 
-      // Trajectory designed to loop, weave, and wind gracefully around the headline letters
-      const cx = width * 0.46;
-      const cy = height * 0.44;
-      const rx = Math.min(width * 0.44, 480);
-      const ry = Math.min(height * 0.38, 220);
+      // ==============================================================
+      // 3D ROTATION & WEAVING IN BETWEEN THE LETTER GAPS
+      // The headline has:
+      // Line 1 ("Time to Relax,") at ~25% height
+      // Gap between Line 1 & Line 2 at ~38% height
+      // Line 2 ("[User Name]") at ~50% height
+      // ==============================================================
+      const letterStartX = width * 0.04;
+      const letterSpanX = Math.min(width * 0.82, 1100);
+      const letterMidGapY = height * 0.36; // Exact gap between the two text lines
+      const verticalSwing = Math.min(height * 0.22, 150);
 
-      // Sinuous harmonic curve weaving around the letters
-      const headX = cx + Math.sin(time * 0.85) * rx + Math.cos(time * 1.9) * (rx * 0.28);
-      const headY = cy + Math.sin(time * 1.45) * ry + Math.cos(time * 0.55) * (ry * 0.32);
+      // Rotating 3D Lissajous / Trefoil trajectory threading through the letters
+      const theta = time * 0.75;
+      const phi = time * 1.5;
+
+      // Horizontal sweep across letters
+      const headX = letterStartX + letterSpanX * (0.5 + 0.46 * Math.cos(theta) + 0.08 * Math.sin(phi * 0.5));
+      
+      // Vertical weaving: explicitly crosses through the middle gap between words/lines
+      const headY = letterMidGapY + Math.sin(phi) * verticalSwing + Math.cos(theta * 0.5) * 35;
+      
+      // Virtual Z depth for 3D rotation feel
+      const headZ = Math.sin(theta);
 
       const dx = headX - prevX;
       const dy = headY - prevY;
@@ -85,6 +100,7 @@ export const FluidNeonStreamer: React.FC = () => {
         y: headY,
         dx: nx,
         dy: ny,
+        z: headZ,
         age: 0,
       });
 
@@ -92,25 +108,24 @@ export const FluidNeonStreamer: React.FC = () => {
         trail.pop();
       }
 
-      // Occasionally emit bioluminescent wake droplets
-      if (Math.random() < 0.35 && trail.length > 10) {
-        const emitIdx = Math.floor(Math.random() * 25);
+      // Wake droplets shedding in between the letter spaces
+      if (Math.random() < 0.45 && trail.length > 15) {
+        const emitIdx = Math.floor(Math.random() * 35);
         const p = trail[emitIdx];
         if (p) {
           droplets.push({
-            x: p.x + (Math.random() - 0.5) * 16,
-            y: p.y + (Math.random() - 0.5) * 16,
-            vx: (Math.random() - 0.5) * 0.6 - p.dx * 0.3,
-            vy: (Math.random() - 0.5) * 0.6 - p.dy * 0.3,
-            size: Math.random() * 3.5 + 1.5,
-            alpha: 0.5,
-            maxLife: 60 + Math.random() * 40,
+            x: p.x + (Math.random() - 0.5) * 28,
+            y: p.y + (Math.random() - 0.5) * 28,
+            vx: (Math.random() - 0.5) * 1.2 - p.dx * 0.4,
+            vy: (Math.random() - 0.5) * 1.2 - p.dy * 0.4,
+            size: Math.random() * 5 + 2.5,
+            maxLife: 70 + Math.random() * 50,
             life: 0,
           });
         }
       }
 
-      // Update and render droplets
+      // Render wake droplets
       for (let i = droplets.length - 1; i >= 0; i--) {
         const d = droplets[i];
         d.x += d.vx;
@@ -127,45 +142,47 @@ export const FluidNeonStreamer: React.FC = () => {
         ctx.globalCompositeOperation = "screen";
         ctx.beginPath();
         ctx.arc(d.x, d.y, d.size * lifeRatio, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(74, 222, 128, ${0.45 * lifeRatio})`;
-        ctx.shadowColor = "rgba(34, 197, 94, 0.6)";
-        ctx.shadowBlur = 10;
+        ctx.fillStyle = `rgba(74, 222, 128, ${0.5 * lifeRatio})`;
+        ctx.shadowColor = "rgba(34, 197, 94, 0.7)";
+        ctx.shadowBlur = 14;
         ctx.fill();
         ctx.restore();
       }
 
-      if (trail.length < 3) {
+      if (trail.length < 4) {
         animationFrameId = requestAnimationFrame(render);
         return;
       }
 
-      // Build left and right ribbon boundary points with fluid wave physics
+      // ==============================================================
+      // CONSTRUCT MUCH BIGGER & THICKER FLUID RIBBON
+      // Max width scaled to 85px - 110px for voluminous presence!
+      // ==============================================================
       const leftBoundary: { x: number; y: number }[] = [];
       const rightBoundary: { x: number; y: number }[] = [];
 
-      const baseWidth = Math.min(width * 0.035, 34);
+      const baseWidth = Math.min(width * 0.08, 92); // Substantially bigger fluid body!
 
       for (let i = 0; i < trail.length; i++) {
         const p = trail[i];
         const next = trail[i + 1] || p;
         const prev = trail[i - 1] || p;
 
-        // Direction vector
         const dirX = next.x - prev.x;
         const dirY = next.y - prev.y;
         const dLen = Math.hypot(dirX, dirY) || 1;
 
-        // Normal perpendicular vector
         const normX = -dirY / dLen;
         const normY = dirX / dLen;
 
         const progress = i / trail.length; // 0 at head, 1 at tail tip
-        // Smooth droplet tapering: rounded head, thick body, razor tail
-        const taper = Math.sin(Math.PI * Math.pow(1 - progress, 0.65));
         
-        // Fluid harmonic wave undulation traveling down the body
-        const wave = Math.sin(time * 3.8 - i * 0.14) * (1 - progress) * 11;
-        const widthHalf = (baseWidth * 0.5 * taper) + 1;
+        // Voluminous belly taper: thick voluptuous body, long tapering tail
+        const taper = Math.sin(Math.PI * Math.pow(1 - progress, 0.55));
+        
+        // Liquid swimming undulation traveling down the body
+        const wave = Math.sin(time * 3.4 - i * 0.12) * (1 - progress) * 20;
+        const widthHalf = (baseWidth * 0.5 * taper) + 1.5;
 
         leftBoundary.push({
           x: p.x + normX * (widthHalf + wave),
@@ -182,7 +199,7 @@ export const FluidNeonStreamer: React.FC = () => {
       ctx.globalCompositeOperation = "screen";
 
       // -------------------------------------------------------------
-      // Pass 1: Wide, Dim Neon Green Atmospheric Ambient Glow
+      // Pass 1: Massive Volumetric Atmospheric Dim Neon Glow
       // -------------------------------------------------------------
       ctx.beginPath();
       ctx.moveTo(leftBoundary[0].x, leftBoundary[0].y);
@@ -202,36 +219,35 @@ export const FluidNeonStreamer: React.FC = () => {
 
       ctx.closePath();
 
-      // Dim neon green gradient
       const headPos = trail[0];
       const tailPos = trail[trail.length - 1];
       const glowGrad = ctx.createLinearGradient(headPos.x, headPos.y, tailPos.x, tailPos.y);
-      glowGrad.addColorStop(0, "rgba(74, 222, 128, 0.22)");   // Dim luminous neon green
-      glowGrad.addColorStop(0.3, "rgba(34, 197, 94, 0.16)");  // Soft emerald
-      glowGrad.addColorStop(0.7, "rgba(21, 128, 61, 0.08)");  // Deep fading green
-      glowGrad.addColorStop(1, "rgba(21, 128, 61, 0.0)");     // Transparent tail tip
+      glowGrad.addColorStop(0, "rgba(74, 222, 128, 0.32)");   // Rich dim neon green
+      glowGrad.addColorStop(0.25, "rgba(34, 197, 94, 0.24)"); // Emerald fluid
+      glowGrad.addColorStop(0.65, "rgba(21, 128, 61, 0.12)"); // Atmospheric fade
+      glowGrad.addColorStop(1, "rgba(21, 128, 61, 0.0)");     // Fading tail tip
 
       ctx.fillStyle = glowGrad;
-      ctx.shadowColor = "rgba(74, 222, 128, 0.45)";
-      ctx.shadowBlur = 40;
+      ctx.shadowColor = "rgba(74, 222, 128, 0.6)";
+      ctx.shadowBlur = 60; // Deep volumetric light cast!
       ctx.fill();
 
       // -------------------------------------------------------------
-      // Pass 2: Main Fluid Body Ribbon (Dense, Viscous Neon Liquid)
+      // Pass 2: Main Viscous Liquid Ribbon Body
       // -------------------------------------------------------------
       const bodyGrad = ctx.createLinearGradient(headPos.x, headPos.y, tailPos.x, tailPos.y);
-      bodyGrad.addColorStop(0, "rgba(163, 230, 53, 0.40)");  // Light neon chartreuse
-      bodyGrad.addColorStop(0.2, "rgba(74, 222, 128, 0.30)"); // Neon green
-      bodyGrad.addColorStop(0.6, "rgba(34, 197, 94, 0.18)");  // Dim green
+      bodyGrad.addColorStop(0, "rgba(163, 230, 53, 0.55)");   // Glowing chartreuse
+      bodyGrad.addColorStop(0.2, "rgba(74, 222, 128, 0.42)");  // Vibrant neon green
+      bodyGrad.addColorStop(0.55, "rgba(34, 197, 94, 0.25)"); // Dim fluid green
       bodyGrad.addColorStop(1, "rgba(21, 128, 61, 0.0)");
 
       ctx.fillStyle = bodyGrad;
-      ctx.shadowColor = "rgba(163, 230, 53, 0.5)";
-      ctx.shadowBlur = 20;
+      ctx.shadowColor = "rgba(163, 230, 53, 0.65)";
+      ctx.shadowBlur = 30;
       ctx.fill();
 
       // -------------------------------------------------------------
-      // Pass 3: Luminous Fluid Core Filament (Inner Light Spine)
+      // Pass 3: Luminous Fluid Core Spine Filament
       // -------------------------------------------------------------
       ctx.beginPath();
       ctx.moveTo(trail[0].x, trail[0].y);
@@ -242,41 +258,42 @@ export const FluidNeonStreamer: React.FC = () => {
         ctx.quadraticCurveTo(trail[i].x, trail[i].y, xc, yc);
       }
 
-      ctx.lineWidth = 3.5;
+      ctx.lineWidth = 6;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
 
       const spineGrad = ctx.createLinearGradient(headPos.x, headPos.y, tailPos.x, tailPos.y);
-      spineGrad.addColorStop(0, "rgba(240, 253, 244, 0.55)"); // Pale white-green highlight at head
-      spineGrad.addColorStop(0.15, "rgba(163, 230, 53, 0.45)"); // Neon green-yellow core
-      spineGrad.addColorStop(0.5, "rgba(74, 222, 128, 0.25)");
+      spineGrad.addColorStop(0, "rgba(255, 255, 255, 0.75)");  // Brilliant white-green core
+      spineGrad.addColorStop(0.12, "rgba(190, 242, 100, 0.65)"); // Electric chartreuse
+      spineGrad.addColorStop(0.45, "rgba(74, 222, 128, 0.35)");
       spineGrad.addColorStop(1, "rgba(34, 197, 94, 0.0)");
 
       ctx.strokeStyle = spineGrad;
-      ctx.shadowColor = "rgba(74, 222, 128, 0.7)";
-      ctx.shadowBlur = 12;
+      ctx.shadowColor = "rgba(163, 230, 53, 0.9)";
+      ctx.shadowBlur = 18;
       ctx.stroke();
 
       // -------------------------------------------------------------
-      // Pass 4: Glowing Head Droplet
+      // Pass 4: Voluminous Glowing Fluid Head Droplet
       // -------------------------------------------------------------
       ctx.beginPath();
-      ctx.arc(headPos.x, headPos.y, baseWidth * 0.45, 0, Math.PI * 2);
+      ctx.arc(headPos.x, headPos.y, baseWidth * 0.55, 0, Math.PI * 2);
       const headRadGrad = ctx.createRadialGradient(
-        headPos.x - 2,
-        headPos.y - 2,
-        1,
+        headPos.x - 3,
+        headPos.y - 3,
+        2,
         headPos.x,
         headPos.y,
-        baseWidth * 0.6
+        baseWidth * 0.7
       );
-      headRadGrad.addColorStop(0, "rgba(240, 253, 244, 0.65)");
-      headRadGrad.addColorStop(0.4, "rgba(163, 230, 53, 0.45)");
+      headRadGrad.addColorStop(0, "rgba(255, 255, 255, 0.85)");
+      headRadGrad.addColorStop(0.35, "rgba(163, 230, 53, 0.65)");
+      headRadGrad.addColorStop(0.7, "rgba(74, 222, 128, 0.35)");
       headRadGrad.addColorStop(1, "rgba(74, 222, 128, 0.0)");
 
       ctx.fillStyle = headRadGrad;
-      ctx.shadowColor = "rgba(74, 222, 128, 0.8)";
-      ctx.shadowBlur = 24;
+      ctx.shadowColor = "rgba(74, 222, 128, 0.95)";
+      ctx.shadowBlur = 35;
       ctx.fill();
 
       ctx.restore();
@@ -295,7 +312,7 @@ export const FluidNeonStreamer: React.FC = () => {
   return (
     <canvas
       ref={canvasRef}
-      className="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-hidden mix-blend-screen opacity-95"
+      className="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-hidden mix-blend-screen opacity-100"
       style={{
         filter: "blur(0.5px)",
       }}

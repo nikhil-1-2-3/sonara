@@ -48,15 +48,15 @@ export const HomePage: React.FC = () => {
   const displayedTop50 = showFullTop50 ? TOP_50_GLOBAL : TOP_50_GLOBAL.slice(0, 12);
 
   return (
-    <div className="space-y-24 sm:space-y-36 pb-48 max-w-7xl mx-auto px-6 sm:px-10 lg:px-12 pt-6">
+    <div className="w-full space-y-20 sm:space-y-32 pb-48 px-6 sm:px-10 lg:px-14 pt-4">
       
-      {/* 1. AUTHENTIC RETRO EDITORIAL HERO (UNBOXED, SPACIOUS & FLUID) */}
+      {/* 1. AUTHENTIC RETRO EDITORIAL HERO (UNBOXED, FULL-SCREEN & FLUID) */}
       <section className="relative">
         <NightyEditorialHero />
       </section>
 
       {/* 2. KINETIC SOUND RIBBON (Gliding Infinite Masters in Continuous Motion) */}
-      <section className="-mx-6 sm:-mx-10 lg:-mx-12">
+      <section className="-mx-6 sm:-mx-10 lg:-mx-14">
         <KineticMarqueeRibbon tracks={trendingTracks} />
       </section>
 
