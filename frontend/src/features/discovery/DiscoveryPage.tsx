@@ -64,20 +64,20 @@ export const DiscoveryPage: React.FC = () => {
 
   return (
     <div className="space-y-12 pb-44 max-w-7xl mx-auto px-6 sm:px-10 lg:px-12 pt-6 select-none">
-      {/* 1. Archival Vault Grand Editorial Header */}
+      {/* 1. Archival Vault Grand Header */}
       <div className="relative border-b border-white/10 pb-10 pt-2 space-y-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#ccff00]/10 border border-[#ccff00]/30 text-[11px] font-mono font-bold tracking-widest text-[#ccff00] uppercase shadow-sm">
-              <Trophy className="w-3.5 h-3.5 text-[#ccff00]" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs font-mono font-bold tracking-widest text-white uppercase shadow-sm">
+              <Trophy className="w-3.5 h-3.5 text-white" />
               <span>THE ARCHIVAL MUSIC VAULT</span>
             </div>
 
-            <h1 className="font-reporter text-4xl sm:text-6xl font-bold text-white tracking-tight">
-              India's Top 100, Global 50 & <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#ccff00] via-[#a3e635] to-[#4ade80]">Mood Vault</span>
+            <h1 className="font-sans font-black text-4xl sm:text-6xl text-white tracking-tight uppercase">
+              INDIA'S TOP 100, GLOBAL 50 & MOOD VAULT
             </h1>
 
-            <p className="text-sm sm:text-base text-sonora-muted max-w-2xl font-light leading-relaxed">
+            <p className="text-sm sm:text-base text-neutral-400 max-w-2xl font-light leading-relaxed">
               Expansive, uncompressed studio masters. Explore India's Top 100 Bollywood chartbusters, 
               Billboard Global 50 hits, and acoustic mood sanctuaries.
             </p>
@@ -85,52 +85,52 @@ export const DiscoveryPage: React.FC = () => {
 
           {/* Quick Search in Vault */}
           <div className="relative w-full md:w-80">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#a3e635]" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search in this archive..."
-              className="w-full bg-charcoal/90 border border-white/10 focus:border-[#ccff00] rounded-full pl-11 pr-5 py-2.5 text-xs text-white placeholder-sonora-muted focus:outline-none shadow-inner transition-colors"
+              className="w-full bg-neutral-900 border border-white/10 focus:border-white rounded-full pl-11 pr-5 py-2.5 text-xs text-white placeholder-neutral-500 focus:outline-none transition-colors"
             />
           </div>
         </div>
 
         {/* 2. Primary Navigation Tabs: Top 100 Bollywood, Top 50 Global, Your Mood */}
         <div className="flex items-center justify-between gap-4 flex-wrap pt-2">
-          <div className="flex items-center gap-3 p-1.5 rounded-2xl bg-charcoal/90 border border-white/10 backdrop-blur-xl">
+          <div className="flex items-center gap-3 p-1.5 rounded-2xl bg-neutral-900 border border-white/10 backdrop-blur-xl">
             <button
               onClick={() => handleTabChange("top-100-bollywood")}
-              className={`px-6 py-3 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2.5 cursor-pointer ${
+              className={`px-6 py-3 rounded-xl text-xs sm:text-sm font-bold uppercase transition-all flex items-center gap-2.5 cursor-pointer ${
                 activeTab === "top-100-bollywood"
-                  ? "bg-gradient-to-r from-[#ccff00] via-[#a3e635] to-[#ccff00] text-obsidian shadow-[0_0_20px_rgba(204,255,0,0.3)] font-bold"
-                  : "text-sonora-muted hover:text-[#ccff00] hover:bg-white/5"
+                  ? "bg-white text-black shadow-lg"
+                  : "text-neutral-400 hover:text-white hover:bg-white/5"
               }`}
             >
               <Sparkles className="w-4 h-4" />
               <span>India's Top 100 Bollywood</span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-obsidian/40 ml-1">100</span>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-neutral-800 text-white ml-1">100</span>
             </button>
 
             <button
               onClick={() => handleTabChange("top-50-global")}
-              className={`px-6 py-3 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2.5 cursor-pointer ${
+              className={`px-6 py-3 rounded-xl text-xs sm:text-sm font-bold uppercase transition-all flex items-center gap-2.5 cursor-pointer ${
                 activeTab === "top-50-global"
-                  ? "bg-gradient-to-r from-[#ccff00] via-[#a3e635] to-[#ccff00] text-obsidian shadow-[0_0_20px_rgba(204,255,0,0.3)] font-bold"
-                  : "text-sonora-muted hover:text-[#ccff00] hover:bg-white/5"
+                  ? "bg-white text-black shadow-lg"
+                  : "text-neutral-400 hover:text-white hover:bg-white/5"
               }`}
             >
               <Globe className="w-4 h-4" />
               <span>Top 50 Global & Billboard</span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-obsidian/40 ml-1">50</span>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-neutral-800 text-white ml-1">50</span>
             </button>
 
             <button
               onClick={() => handleTabChange("your-mood")}
-              className={`px-6 py-3 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2.5 cursor-pointer ${
+              className={`px-6 py-3 rounded-xl text-xs sm:text-sm font-bold uppercase transition-all flex items-center gap-2.5 cursor-pointer ${
                 activeTab === "your-mood"
-                  ? "bg-gradient-to-r from-[#ccff00] via-[#a3e635] to-[#ccff00] text-obsidian shadow-[0_0_20px_rgba(204,255,0,0.3)] font-bold"
-                  : "text-sonora-muted hover:text-[#ccff00] hover:bg-white/5"
+                  ? "bg-white text-black shadow-lg"
+                  : "text-neutral-400 hover:text-white hover:bg-white/5"
               }`}
             >
               <Moon className="w-4 h-4" />
@@ -139,11 +139,11 @@ export const DiscoveryPage: React.FC = () => {
           </div>
 
           {/* View Mode Switcher */}
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-charcoal/80 border border-white/10">
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-neutral-900 border border-white/10">
             <button
               onClick={() => setViewMode("grid")}
               className={`p-2 rounded-lg transition-all ${
-                viewMode === "grid" ? "bg-[#ccff00] text-obsidian shadow-sm" : "text-sonora-muted hover:text-[#ccff00]"
+                viewMode === "grid" ? "bg-white text-black shadow-sm" : "text-neutral-400 hover:text-white"
               }`}
               title="Vinyl Sleeves Grid"
             >
@@ -152,7 +152,7 @@ export const DiscoveryPage: React.FC = () => {
             <button
               onClick={() => setViewMode("row")}
               className={`p-2 rounded-lg transition-all ${
-                viewMode === "row" ? "bg-[#ccff00] text-obsidian shadow-sm" : "text-sonora-muted hover:text-[#ccff00]"
+                viewMode === "row" ? "bg-white text-black shadow-sm" : "text-neutral-400 hover:text-white"
               }`}
               title="Ranked Editorial List"
             >
@@ -174,17 +174,17 @@ export const DiscoveryPage: React.FC = () => {
                   onClick={() => setSelectedMoodId(station.id)}
                   className={`p-6 rounded-3xl cursor-pointer transition-all border ${
                     isSelected
-                      ? "bg-gradient-to-br from-[#182012] via-charcoal to-obsidian border-[#ccff00] shadow-[0_10px_35px_rgba(204,255,0,0.25)] -translate-y-1"
-                      : "bg-charcoal/60 hover:bg-bronze/30 border-white/10 hover:border-[#a3e635]/50"
+                      ? "bg-neutral-800 border-white text-white shadow-2xl -translate-y-1"
+                      : "bg-neutral-900 hover:bg-neutral-800/60 border-white/10 hover:border-white/30 text-neutral-300"
                   }`}
                 >
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="w-2 h-2 rounded-full bg-[#ccff00] animate-pulse" />
-                    <h3 className="font-reporter text-base font-bold text-[#ccff00]">
+                    <span className="w-2 h-2 rounded-full bg-white" />
+                    <h3 className="font-sans font-bold text-base text-white uppercase">
                       {station.name}
                     </h3>
                   </div>
-                  <p className="text-xs text-sonora-muted line-clamp-2 leading-relaxed">
+                  <p className="text-xs text-neutral-400 line-clamp-2 leading-relaxed font-light">
                     {station.tagline}
                   </p>
                 </div>
@@ -195,11 +195,11 @@ export const DiscoveryPage: React.FC = () => {
       )}
 
       {/* 4. Display Counter & Active Category Seal */}
-      <div className="flex items-center justify-between text-xs font-mono text-sonora-muted px-1">
-        <span className="text-[#a3e635]">
+      <div className="flex items-center justify-between text-xs font-mono text-neutral-400 px-1">
+        <span className="text-white font-medium">
           Showing {filteredTracks.length} genuine studio master recordings
         </span>
-        <span className="uppercase text-sonora-muted/80">
+        <span className="uppercase text-neutral-500">
           {activeTab === "top-100-bollywood"
             ? "India's Official Hot 100"
             : activeTab === "top-50-global"
@@ -218,8 +218,8 @@ export const DiscoveryPage: React.FC = () => {
                 <span
                   className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold tracking-tight shadow-md border ${
                     track.rank <= 3
-                      ? "bg-gradient-to-r from-[#ccff00] to-[#a3e635] text-obsidian border-[#ccff00] shadow-[0_0_12px_rgba(204,255,0,0.5)]"
-                      : "bg-obsidian/90 text-[#a3e635] border-[#a3e635]/30"
+                      ? "bg-white text-black border-white font-black"
+                      : "bg-neutral-900 text-white border-white/20"
                   }`}
                 >
                   #{track.rank}
@@ -238,7 +238,7 @@ export const DiscoveryPage: React.FC = () => {
           {filteredTracks.map((track, idx) => (
             <div key={track.id} className="relative flex items-center">
               {/* Rank Position */}
-              <div className="w-10 shrink-0 text-center font-mono text-xs font-bold text-[#ccff00]/90">
+              <div className="w-10 shrink-0 text-center font-mono text-xs font-bold text-neutral-300">
                 #{track.rank}
               </div>
               <div className="flex-1">

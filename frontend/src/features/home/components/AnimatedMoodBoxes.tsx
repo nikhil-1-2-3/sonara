@@ -38,23 +38,23 @@ export const AnimatedMoodBoxes: React.FC = () => {
 
   return (
     <section className="space-y-8 select-none">
-      {/* Editorial Header */}
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ccff00]/10 border border-[#ccff00]/30 text-xs font-mono font-bold tracking-widest text-[#ccff00] uppercase mb-2">
-            <Sparkles className="w-3.5 h-3.5 text-[#ccff00]" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs font-mono font-bold tracking-widest text-white uppercase mb-2">
+            <Sparkles className="w-3.5 h-3.5 text-white" />
             <span>INTERACTIVE MOOD STATIONS</span>
           </div>
-          <h2 className="font-reporter text-3xl sm:text-4xl font-bold text-white tracking-tight">
-            Choose Your Vibe • <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#ccff00] via-[#a3e635] to-[#4ade80]">Sonic Mood Vault</span>
+          <h2 className="font-sans font-black text-3xl sm:text-4xl text-white tracking-tight uppercase">
+            CHOOSE YOUR VIBE • SONIC MOOD VAULT
           </h2>
-          <p className="text-xs sm:text-sm text-sonora-muted max-w-xl font-light mt-1">
-            Tap any mood box to immerse in curated studio tracks. No extra clicks or page navigation required.
+          <p className="text-xs sm:text-sm text-neutral-400 max-w-xl font-light mt-1">
+            Tap any mood box to immerse in curated studio tracks. Stream seamlessly without page switches.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 text-xs font-mono text-[#a3e635]">
-          <span className="w-2 h-2 rounded-full bg-[#ccff00] animate-ping" />
+        <div className="flex items-center gap-2 text-xs font-mono text-neutral-400">
+          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
           <span>4 Curated Soundscapes Active</span>
         </div>
       </div>
@@ -70,26 +70,21 @@ export const AnimatedMoodBoxes: React.FC = () => {
             <motion.div
               key={station.id}
               onClick={() => setActiveMoodId(station.id)}
-              whileHover={{ y: -6, scale: 1.02 }}
+              whileHover={{ y: -6, scale: 1.01 }}
               whileTap={{ scale: 0.98 }}
               className={`relative p-6 rounded-3xl cursor-pointer transition-all duration-300 overflow-hidden border ${
                 isSelected
-                  ? "bg-gradient-to-b from-[#182012] via-charcoal to-obsidian border-[#ccff00] shadow-[0_10px_35px_rgba(204,255,0,0.25)]"
-                  : "bg-charcoal/80 hover:bg-bronze/40 border-white/10 hover:border-[#a3e635]/50 shadow-surface"
+                  ? "bg-neutral-800/90 border-white text-white shadow-2xl"
+                  : "bg-neutral-900/80 hover:bg-neutral-800/60 border-white/10 hover:border-white/30 text-neutral-300 shadow-lg"
               }`}
             >
-              {/* Neon Ambient Halo */}
-              {isSelected && (
-                <div className="absolute top-0 right-0 w-32 h-32 bg-[#ccff00]/10 filter blur-2xl rounded-full pointer-events-none" />
-              )}
-
               {/* Station Icon & Badge */}
               <div className="flex items-center justify-between mb-4">
                 <div
                   className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${
                     isSelected
-                      ? "bg-[#ccff00] text-obsidian shadow-[0_0_20px_rgba(204,255,0,0.4)]"
-                      : "bg-obsidian border border-white/10 text-sonora-muted group-hover:text-[#ccff00]"
+                      ? "bg-white text-black shadow-lg"
+                      : "bg-neutral-800 border border-white/10 text-neutral-300"
                   }`}
                 >
                   <Icon className="w-6 h-6" />
@@ -103,8 +98,8 @@ export const AnimatedMoodBoxes: React.FC = () => {
                   }}
                   className={`p-3 rounded-full transition-all shadow-md ${
                     isThisStationPlaying
-                      ? "bg-[#ccff00] text-obsidian shadow-[0_0_15px_rgba(204,255,0,0.6)]"
-                      : "bg-obsidian/90 text-white hover:bg-[#ccff00] hover:text-obsidian border border-white/10"
+                      ? "bg-white text-black"
+                      : "bg-neutral-800 text-white hover:bg-white hover:text-black border border-white/10"
                   }`}
                   title="Play Mood Station"
                 >
@@ -118,24 +113,20 @@ export const AnimatedMoodBoxes: React.FC = () => {
 
               {/* Station Info */}
               <div className="space-y-1.5">
-                <h3
-                  className={`font-reporter text-lg font-bold tracking-tight transition-colors ${
-                    isSelected ? "text-[#ccff00]" : "text-white"
-                  }`}
-                >
+                <h3 className="font-sans font-bold text-lg tracking-tight text-white uppercase">
                   {station.name}
                 </h3>
-                <p className="text-xs text-sonora-muted line-clamp-2 leading-relaxed font-light">
+                <p className="text-xs text-neutral-400 line-clamp-2 leading-relaxed font-light">
                   {station.tagline}
                 </p>
               </div>
 
               {/* Track Count Pill */}
-              <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-[11px] font-mono">
-                <span className={isSelected ? "text-[#a3e635]" : "text-sonora-muted"}>
+              <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] font-mono">
+                <span className={isSelected ? "text-white font-medium" : "text-neutral-400"}>
                   {station.tracks.length} Master Recordings
                 </span>
-                <span className={`text-[10px] tracking-wider uppercase ${isSelected ? "text-[#ccff00]" : "text-sonora-muted/70"}`}>
+                <span className={`text-[10px] tracking-wider uppercase font-bold ${isSelected ? "text-white" : "text-neutral-500"}`}>
                   {isSelected ? "ACTIVE MOOD" : "TAP TO EXPLORE"}
                 </span>
               </div>
@@ -145,15 +136,15 @@ export const AnimatedMoodBoxes: React.FC = () => {
       </div>
 
       {/* Expanded Track Showcase for the Selected Mood */}
-      <div className="relative p-6 sm:p-8 rounded-3xl bg-gradient-to-b from-[#141812] via-charcoal to-obsidian border border-[#ccff00]/30 shadow-2xl space-y-6">
+      <div className="relative p-6 sm:p-8 rounded-3xl bg-neutral-900 border border-white/15 shadow-2xl space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
           <div className="flex items-center gap-3">
-            <span className="w-3 h-3 rounded-full bg-[#ccff00] animate-pulse" />
+            <span className="w-3 h-3 rounded-full bg-white" />
             <div>
-              <h3 className="font-reporter text-xl sm:text-2xl font-bold text-white">
-                Now Viewing: <span className="text-[#ccff00]">{activeStation.name}</span>
+              <h3 className="font-sans font-bold text-xl sm:text-2xl text-white uppercase">
+                Now Viewing: <span className="text-white">{activeStation.name}</span>
               </h3>
-              <p className="text-xs text-sonora-muted">
+              <p className="text-xs text-neutral-400">
                 {activeStation.tagline}
               </p>
             </div>
@@ -161,9 +152,9 @@ export const AnimatedMoodBoxes: React.FC = () => {
 
           <button
             onClick={() => handlePlayStation(activeStation)}
-            className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#ccff00] to-[#a3e635] text-obsidian font-semibold text-xs sm:text-sm flex items-center gap-2 hover:scale-105 active:scale-95 transition-all shadow-[0_0_20px_rgba(204,255,0,0.3)] self-start sm:self-auto cursor-pointer"
+            className="px-6 py-2.5 rounded-full bg-white hover:bg-neutral-200 text-black font-bold text-xs sm:text-sm flex items-center gap-2 transition-all self-start sm:self-auto cursor-pointer shadow-lg"
           >
-            <Play className="w-4 h-4 fill-obsidian ml-0.5" />
+            <Play className="w-4 h-4 fill-black ml-0.5" />
             <span>PLAY FULL MOOD ({activeStation.tracks.length} TRACKS)</span>
           </button>
         </div>
@@ -186,12 +177,12 @@ export const AnimatedMoodBoxes: React.FC = () => {
                 }}
                 className={`group flex items-center gap-4 p-3.5 rounded-2xl border transition-all cursor-pointer ${
                   isThisPlaying
-                    ? "bg-[#ccff00]/10 border-[#ccff00] shadow-[0_0_15px_rgba(204,255,0,0.2)]"
-                    : "bg-obsidian/80 hover:bg-white/5 border-white/10 hover:border-[#a3e635]/40"
+                    ? "bg-white/15 border-white shadow-xl"
+                    : "bg-neutral-800/80 hover:bg-neutral-700/60 border-white/10 hover:border-white/30"
                 }`}
               >
                 {/* Ranking Position or Number */}
-                <span className="font-mono text-xs font-bold text-[#ccff00]/80 w-5 shrink-0 text-center">
+                <span className="font-mono text-xs font-bold text-neutral-400 w-5 shrink-0 text-center">
                   #{idx + 1}
                 </span>
 
@@ -208,9 +199,9 @@ export const AnimatedMoodBoxes: React.FC = () => {
                     }`}
                   >
                     {isThisPlaying ? (
-                      <Pause className="w-4 h-4 fill-[#ccff00] text-[#ccff00]" />
+                      <Pause className="w-4 h-4 fill-white text-white" />
                     ) : (
-                      <Play className="w-4 h-4 fill-[#ccff00] text-[#ccff00] ml-0.5" />
+                      <Play className="w-4 h-4 fill-white text-white ml-0.5" />
                     )}
                   </div>
                 </div>
@@ -219,12 +210,12 @@ export const AnimatedMoodBoxes: React.FC = () => {
                 <div className="flex-1 min-w-0">
                   <h4
                     className={`text-sm font-semibold truncate transition-colors ${
-                      isThisPlaying ? "text-[#ccff00]" : "text-white group-hover:text-[#a3e635]"
+                      isThisPlaying ? "text-white font-bold" : "text-white group-hover:text-neutral-200"
                     }`}
                   >
                     {track.title}
                   </h4>
-                  <p className="text-xs text-sonora-muted truncate mt-0.5">
+                  <p className="text-xs text-neutral-400 truncate mt-0.5">
                     {track.artistName}
                   </p>
                 </div>
@@ -237,11 +228,11 @@ export const AnimatedMoodBoxes: React.FC = () => {
                     recordLike(track, !isLiked);
                   }}
                   className={`p-2 rounded-full transition-colors ${
-                    isLiked ? "text-[#ccff00]" : "text-sonora-muted/40 hover:text-white"
+                    isLiked ? "text-white" : "text-neutral-500 hover:text-white"
                   }`}
                   title="Like"
                 >
-                  <Heart className={`w-4 h-4 ${isLiked ? "fill-[#ccff00]" : ""}`} />
+                  <Heart className={`w-4 h-4 ${isLiked ? "fill-white" : ""}`} />
                 </button>
               </div>
             );
