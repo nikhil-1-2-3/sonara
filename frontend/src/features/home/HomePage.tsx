@@ -18,7 +18,7 @@ import { useAuthStore } from "../../stores/authStore.js";
 import { useUserTasteStore } from "../../stores/userTasteStore.js";
 import { KintsugiDivider } from "../../components/common/KintsugiDivider.js";
 import { SonoraTrackCard } from "../../components/music/SonoraTrackCard.js";
-import { ChicEditorialHero } from "./components/ChicEditorialHero.js";
+import { NightyRetroStudioHero } from "./components/NightyRetroStudioHero.js";
 import { FAMOUS_MASTER_HITS } from "./components/MasterStudioHero.js";
 import { KineticMarqueeRibbon } from "./components/KineticMarqueeRibbon.js";
 import { AnimatedMoodBoxes } from "./components/AnimatedMoodBoxes.js";
@@ -48,60 +48,62 @@ export const HomePage: React.FC = () => {
   const displayedTop50 = showFullTop50 ? TOP_50_GLOBAL : TOP_50_GLOBAL.slice(0, 12);
 
   return (
-    <div className="space-y-12 sm:space-y-16 pb-40 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2">
+    <div className="space-y-24 sm:space-y-36 pb-48 max-w-7xl mx-auto px-6 sm:px-10 lg:px-12 pt-6">
       
-      {/* 1. CHIC EDITORIAL HERO (LEFT: WARM WISH & USER NAME, POWDER PINK PALETTE | RIGHT: SCALLOPED PHONE & FLOATING MUSIC BALLS) */}
+      {/* 1. AUTHENTIC RETRO STUDIO HERO IN NIGHTY TYPEFACE & NEON LIGHT YELLOW */}
       <section className="relative">
-        <ChicEditorialHero />
+        <NightyRetroStudioHero />
       </section>
 
       {/* 2. KINETIC SOUND RIBBON (Gliding Infinite Masters in Continuous Motion) */}
-      <section className="-mx-4 sm:-mx-6 lg:-mx-8">
+      <section className="-mx-6 sm:-mx-10 lg:-mx-12">
         <KineticMarqueeRibbon tracks={trendingTracks} />
       </section>
 
       <KintsugiDivider />
 
-      {/* 3. ON-PAGE ANIMATED MOOD BOXES (DESI LO-FI, PUNJABI HEAT, SUFI ROMANTIC, LATE NIGHT DRIVE) */}
-      <AnimatedMoodBoxes />
+      {/* 3. ON-PAGE CURATED MOOD SANCTUARIES (SPACIOUS 3D MOOD BOXES) */}
+      <section className="relative">
+        <AnimatedMoodBoxes />
+      </section>
 
       <KintsugiDivider />
 
-      {/* 4. INDIA'S TOP 100 BOLLYWOOD (SPACIOUS & EXPANDABLE ON MAIN PAGE) */}
-      <section className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-mono font-bold tracking-widest text-white uppercase mb-2">
-              <Trophy className="w-3.5 h-3.5 text-[#FFAEC5]" />
+      {/* 4. INDIA'S TOP 100 BOLLYWOOD MASTERS (EXPANSIVE & SPACIOUS) */}
+      <section className="space-y-10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-b border-white/10 pb-6">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FAFF00]/10 border border-[#FAFF00]/30 text-xs font-mono font-bold tracking-widest text-[#FAFF00] uppercase mb-1">
+              <Trophy className="w-3.5 h-3.5 text-[#FAFF00]" />
               <span>OFFICIAL INDIAN HIT PARADE</span>
             </div>
-            <h2 className="font-sans font-black text-3xl sm:text-4xl text-white tracking-tight uppercase">
+            <h2 className="font-nighty text-4xl sm:text-5xl lg:text-6xl text-white tracking-wide">
               India's Top 100 Bollywood Masters
             </h2>
-            <p className="text-xs sm:text-sm text-neutral-400 max-w-xl font-light mt-1">
-              Ranked from #1 blockbusters to legendary film scores. Instant streaming on this page.
+            <p className="text-sm sm:text-base text-neutral-400 max-w-2xl font-light leading-relaxed">
+              Ranked from #1 blockbuster anthems to legendary timeless film scores. Direct uncompressed streaming.
             </p>
           </div>
 
           <button
             onClick={() => setShowFullTop100(!showFullTop100)}
-            className="px-5 py-2.5 rounded-full bg-neutral-900 hover:bg-neutral-800 text-white border border-white/20 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer"
+            className="px-6 py-3 rounded-full bg-neutral-900 hover:bg-neutral-800 text-white border border-white/20 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2.5 transition-all cursor-pointer hover:border-[#FAFF00]/40 shrink-0"
           >
             <span>{showFullTop100 ? "Collapse to Top 12" : "View All 100 Bollywood Songs"}</span>
-            {showFullTop100 ? <ChevronUp className="w-4 h-4 text-[#FFAEC5]" /> : <ChevronDown className="w-4 h-4 text-[#FFAEC5]" />}
+            {showFullTop100 ? <ChevronUp className="w-4 h-4 text-[#FAFF00]" /> : <ChevronDown className="w-4 h-4 text-[#FAFF00]" />}
           </button>
         </div>
 
-        {/* Spacious Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-5 sm:gap-6">
+        {/* Spacious, Generously Padded Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6 sm:gap-8">
           {displayedTop100.map((track) => (
             <div key={track.id} className="relative group">
               {/* Rank Badge */}
-              <div className="absolute top-2 left-2 z-30 pointer-events-none">
+              <div className="absolute top-2.5 left-2.5 z-30 pointer-events-none">
                 <span
-                  className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold tracking-tight border ${
+                  className={`px-2.5 py-1 rounded-md text-[10px] font-mono font-black tracking-tight border ${
                     track.rank <= 3
-                      ? "bg-[#FFAEC5] text-black border-[#FFAEC5] font-black"
+                      ? "bg-[#FAFF00] text-black border-[#FAFF00] shadow-[0_0_12px_rgba(250,255,0,0.4)]"
                       : "bg-neutral-900 text-white border-white/20"
                   }`}
                 >
@@ -120,40 +122,40 @@ export const HomePage: React.FC = () => {
 
       <KintsugiDivider />
 
-      {/* 5. TOP 50 GLOBAL & BILLBOARD HITS (DIRECTLY ON MAIN PAGE) */}
-      <section className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-mono font-bold tracking-widest text-white uppercase mb-2">
-              <Globe className="w-3.5 h-3.5 text-[#FFAEC5]" />
+      {/* 5. TOP 50 GLOBAL & BILLBOARD HITS */}
+      <section className="space-y-10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-b border-white/10 pb-6">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FAFF00]/10 border border-[#FAFF00]/30 text-xs font-mono font-bold tracking-widest text-[#FAFF00] uppercase mb-1">
+              <Globe className="w-3.5 h-3.5 text-[#FAFF00]" />
               <span>GLOBAL BILLBOARD 50</span>
             </div>
-            <h2 className="font-sans font-black text-3xl sm:text-4xl text-white tracking-tight uppercase">
+            <h2 className="font-nighty text-4xl sm:text-5xl lg:text-6xl text-white tracking-wide">
               Top 50 International Smash Hits
             </h2>
-            <p className="text-xs sm:text-sm text-neutral-400 max-w-xl font-light mt-1">
+            <p className="text-sm sm:text-base text-neutral-400 max-w-2xl font-light leading-relaxed">
               Chart-topping global anthems from The Weeknd, Taylor Swift, Ed Sheeran, and Billie Eilish.
             </p>
           </div>
 
           <button
             onClick={() => setShowFullTop50(!showFullTop50)}
-            className="px-5 py-2.5 rounded-full bg-neutral-900 hover:bg-neutral-800 text-white border border-white/20 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer"
+            className="px-6 py-3 rounded-full bg-neutral-900 hover:bg-neutral-800 text-white border border-white/20 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2.5 transition-all cursor-pointer hover:border-[#FAFF00]/40 shrink-0"
           >
             <span>{showFullTop50 ? "Collapse to Top 12" : "View All 50 Global Hits"}</span>
-            {showFullTop50 ? <ChevronUp className="w-4 h-4 text-[#FFAEC5]" /> : <ChevronDown className="w-4 h-4 text-[#FFAEC5]" />}
+            {showFullTop50 ? <ChevronUp className="w-4 h-4 text-[#FAFF00]" /> : <ChevronDown className="w-4 h-4 text-[#FAFF00]" />}
           </button>
         </div>
 
         {/* Spacious Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-5 sm:gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6 sm:gap-8">
           {displayedTop50.map((track) => (
             <div key={track.id} className="relative group">
-              <div className="absolute top-2 left-2 z-30 pointer-events-none">
+              <div className="absolute top-2.5 left-2.5 z-30 pointer-events-none">
                 <span
-                  className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold tracking-tight border ${
+                  className={`px-2.5 py-1 rounded-md text-[10px] font-mono font-black tracking-tight border ${
                     track.rank <= 3
-                      ? "bg-[#FFAEC5] text-black border-[#FFAEC5] font-black"
+                      ? "bg-[#FAFF00] text-black border-[#FAFF00] shadow-[0_0_12px_rgba(250,255,0,0.4)]"
                       : "bg-neutral-900 text-white border-white/20"
                   }`}
                 >
@@ -172,32 +174,32 @@ export const HomePage: React.FC = () => {
 
       <KintsugiDivider />
 
-      {/* 6. PERSONALIZED TASTE & USER INTERACTION CACHING */}
-      <section className="space-y-6">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="w-2 h-2 rounded-full bg-[#FFAEC5] animate-pulse" />
-              <span className="font-sans font-bold text-xs uppercase tracking-wider text-neutral-400">
+      {/* 6. PERSONALIZED TASTE PROFILE */}
+      <section className="space-y-10">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 border-b border-white/10 pb-6">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#FAFF00] animate-pulse" />
+              <span className="font-mono font-bold text-xs uppercase tracking-widest text-[#FAFF00]">
                 {history.length > 0 ? "Tailored to Your Sonic Profile" : "Personalized For Your Taste"}
               </span>
             </div>
-            <h2 className="font-sans font-black text-2xl sm:text-3xl text-white tracking-tight uppercase">
+            <h2 className="font-nighty text-3xl sm:text-4xl lg:text-5xl text-white tracking-wide">
               {history.length > 0 ? "Because You Listened to Studio Masters" : "Curator Archival Collections"}
             </h2>
           </div>
 
           <Link
             to="/discover"
-            className="text-xs font-mono text-neutral-400 hover:text-white flex items-center gap-1.5 transition-colors group"
+            className="text-xs font-mono text-[#FAFF00] hover:text-white flex items-center gap-2 transition-colors group px-5 py-2.5 rounded-full bg-neutral-900 border border-white/10 hover:border-[#FAFF00]/40"
           >
             <span>BROWSE ARCHIVE VAULT</span>
-            <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform text-[#FFAEC5]" />
+            <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
 
-        {/* Minimal, elegant grid of bespoke vinyl sleeve cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-5 sm:gap-6">
+        {/* Spacious, uncompressed grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6 sm:gap-8">
           {personalizedTracks.map((track) => (
             <SonoraTrackCard
               key={track.id}

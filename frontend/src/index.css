@@ -2,17 +2,37 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: 'Nighty';
+  src: url('/fonts/nighty.otf') format('opentype'),
+       url('/fonts/Nighty DEMO.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 @layer base {
   * {
-    border-color: rgba(224, 197, 139, 0.13);
+    border-color: rgba(255, 255, 255, 0.08);
   }
 
   body {
-    background-color: #090909;
+    background-color: #080808;
     color: #F3EEE3;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+}
+
+/* Neon Light Yellow Vintage Gradient Utilities */
+.neon-yellow-gradient {
+  background: linear-gradient(180deg, #FFFFFF 0%, #FAFF00 45%, #E2FF00 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.neon-yellow-glow {
+  box-shadow: 0 0 35px -5px rgba(250, 255, 0, 0.35);
 }
 
 /* Custom Obsidian & Gold Scrollbars */

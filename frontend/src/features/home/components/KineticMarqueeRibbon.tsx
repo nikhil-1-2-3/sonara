@@ -24,41 +24,41 @@ export const KineticMarqueeRibbon: React.FC<KineticMarqueeRibbonProps> = ({ trac
   };
 
   return (
-    <div className="relative w-full overflow-hidden py-4 select-none">
+    <div className="relative w-full overflow-hidden py-8 select-none">
       {/* Editorial Section Label */}
-      <div className="flex items-center justify-between mb-4 px-2">
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[#FFAEC5]" />
-          <span className="font-sans font-bold text-xs uppercase tracking-widest text-white">
+      <div className="flex items-center justify-between mb-6 px-2">
+        <div className="flex items-center gap-3">
+          <span className="w-2.5 h-2.5 rounded-full bg-[#FAFF00] shadow-[0_0_10px_#FAFF00]" />
+          <span className="font-nighty text-2xl sm:text-3xl tracking-wide text-white">
             Continuous Sonic Ribbon
           </span>
-          <span className="text-xs font-mono text-neutral-400">• Studio Masters in Motion</span>
+          <span className="text-xs font-mono text-neutral-400 hidden sm:inline">• Studio Masters in Motion</span>
         </div>
-        <span className="text-[11px] font-mono text-[#FFAEC5] uppercase tracking-wider hidden sm:inline">
-          Click any sleeve to stream
+        <span className="text-xs font-mono text-[#FAFF00] uppercase tracking-wider hidden sm:inline">
+          Click any master to stream
         </span>
       </div>
 
       {/* Left and Right Fade Gradients */}
-      <div className="absolute left-0 top-12 bottom-0 w-16 sm:w-28 bg-gradient-to-r from-[#090909] to-transparent z-10 pointer-events-none" />
-      <div className="absolute right-0 top-12 bottom-0 w-16 sm:w-28 bg-gradient-to-l from-[#090909] to-transparent z-10 pointer-events-none" />
+      <div className="absolute left-0 top-16 bottom-0 w-24 sm:w-36 bg-gradient-to-r from-[#080808] to-transparent z-10 pointer-events-none" />
+      <div className="absolute right-0 top-16 bottom-0 w-24 sm:w-36 bg-gradient-to-l from-[#080808] to-transparent z-10 pointer-events-none" />
 
       {/* Kinetic Infinite Ribbon Track */}
-      <div className="flex gap-4 w-max animate-marquee hover:[animation-play-state:paused] transition-all">
+      <div className="flex gap-5 w-max animate-marquee hover:[animation-play-state:paused] transition-all">
         {marqueeItems.map((track, idx) => {
           const isThisPlaying = currentTrack?.id === track.id && isPlaying;
           return (
             <div
               key={`${track.id}-${idx}`}
               onClick={() => handleTrackClick(track)}
-              className={`group flex items-center gap-3.5 p-2.5 pr-5 rounded-2xl border transition-all duration-300 cursor-pointer ${
+              className={`group flex items-center gap-4 p-3 pr-6 rounded-2xl border transition-all duration-300 cursor-pointer ${
                 isThisPlaying
-                  ? "bg-neutral-800 border-white shadow-lg"
-                  : "bg-neutral-900/80 hover:bg-neutral-800/80 border-white/10 hover:border-white/30 hover:-translate-y-0.5"
+                  ? "bg-neutral-800 border-[#FAFF00] shadow-[0_0_20px_rgba(250,255,0,0.25)]"
+                  : "bg-neutral-900/80 hover:bg-neutral-800/80 border-white/10 hover:border-white/30 hover:-translate-y-1"
               }`}
             >
               {/* Sleeve Artwork */}
-              <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-white/10 bg-neutral-950">
+              <div className="relative w-14 h-14 rounded-xl overflow-hidden shrink-0 border border-white/15 bg-neutral-950">
                 <img
                   src={track.coverUrl || "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=400&q=80"}
                   alt={track.title}
@@ -71,30 +71,30 @@ export const KineticMarqueeRibbon: React.FC<KineticMarqueeRibbonProps> = ({ trac
                   }`}
                 >
                   {isThisPlaying ? (
-                    <Pause className="w-4 h-4 fill-[#FFAEC5] text-[#FFAEC5]" />
+                    <Pause className="w-5 h-5 fill-[#FAFF00] text-[#FAFF00]" />
                   ) : (
-                    <Play className="w-4 h-4 fill-[#FFAEC5] text-[#FFAEC5] ml-0.5" />
+                    <Play className="w-5 h-5 fill-[#FAFF00] text-[#FAFF00] ml-0.5" />
                   )}
                 </div>
               </div>
 
               {/* Text Meta */}
-              <div className="overflow-hidden max-w-[140px] sm:max-w-[180px]">
+              <div className="overflow-hidden max-w-[150px] sm:max-w-[200px]">
                 <h4
-                  className={`text-xs sm:text-sm font-semibold truncate transition-colors ${
-                    isThisPlaying ? "text-[#FFAEC5]" : "text-white group-hover:text-neutral-200"
+                  className={`text-sm font-semibold truncate transition-colors ${
+                    isThisPlaying ? "text-[#FAFF00]" : "text-white group-hover:text-neutral-200"
                   }`}
                 >
                   {track.title}
                 </h4>
-                <p className="text-[11px] text-neutral-400 truncate mt-0.5">
+                <p className="text-xs text-neutral-400 truncate mt-0.5">
                   {track.artistName}
                 </p>
               </div>
 
               {/* Master Seal */}
-              <span className="text-[9px] font-mono px-2 py-0.5 rounded-full bg-black text-[#FFAEC5] border border-[#FFAEC5]/30 shrink-0">
-                MASTER
+              <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-black text-[#FAFF00] border border-[#FAFF00]/40 shrink-0 font-bold">
+                24-BIT
               </span>
             </div>
           );

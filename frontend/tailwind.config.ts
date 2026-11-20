@@ -36,10 +36,11 @@ const config: Config = {
         },
       },
       fontFamily: {
+        nighty: ["'Nighty'", "'Shrikhand'", "'Calistoga'", "'Abril Fatface'", "serif"],
         pepita: ["'Style Script'", "'Pepita Script'", "cursive"],
         reporter: ["'Newsreader'", "'Reporter'", "'Reporter No. 2'", "'Playfair Display'", "serif"],
         editorial: ["'Newsreader'", "'Syne'", "'Cinzel'", "serif"],
-        display: ["'Syne'", "'Newsreader'", "sans-serif"],
+        display: ["'Nighty'", "'Syne'", "'Newsreader'", "sans-serif"],
         sans: ["'Plus Jakarta Sans'", "'Inter'", "sans-serif"],
       },
       boxShadow: {
