@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { 
   Sparkles, 
@@ -19,45 +18,15 @@ import { useAuthStore } from "../../stores/authStore.js";
 import { useUserTasteStore } from "../../stores/userTasteStore.js";
 import { KintsugiDivider } from "../../components/common/KintsugiDivider.js";
 import { SonoraTrackCard } from "../../components/music/SonoraTrackCard.js";
-import { MasterStudioHero, FAMOUS_MASTER_HITS } from "./components/MasterStudioHero.js";
+import { ChicEditorialHero } from "./components/ChicEditorialHero.js";
+import { FAMOUS_MASTER_HITS } from "./components/MasterStudioHero.js";
 import { KineticMarqueeRibbon } from "./components/KineticMarqueeRibbon.js";
 import { AnimatedMoodBoxes } from "./components/AnimatedMoodBoxes.js";
 import { TOP_100_BOLLYWOOD, TOP_50_GLOBAL } from "../discovery/curatedCatalog.js";
 
-// Word-to-word staggered kinetic animation variants (Zero blurry glow)
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.12,
-      delayChildren: 0.05,
-    },
-  },
-};
-
-const wordVariants = {
-  hidden: {
-    opacity: 0,
-    y: 28,
-    scale: 0.9,
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      type: "spring",
-      damping: 18,
-      stiffness: 140,
-    },
-  },
-};
-
 export const HomePage: React.FC = () => {
   const { currentTrack, isPlaying } = usePlayerStore();
   const { user } = useAuthStore();
-  const isAuthenticated = !!user;
   const { getPersonalizedRecommendations, history, likedTracks } = useUserTasteStore();
 
   const [showFullTop100, setShowFullTop100] = useState(false);
@@ -75,81 +44,35 @@ export const HomePage: React.FC = () => {
   // Personalized recommendations from interaction cache
   const personalizedTracks = getPersonalizedRecommendations(trendingTracks, 6);
 
-  // Compute warm wish with user name at the end
-  const getWarmWish = () => {
-    const hour = new Date().getHours();
-    let prefix = "Time to relax";
-    if (hour >= 5 && hour < 12) prefix = "Peaceful morning";
-    else if (hour >= 12 && hour < 18) prefix = "Time to unwind";
-    else prefix = "Time to relax";
-
-    const name = user?.displayName || user?.username || "curator";
-    return `${prefix}, ${name}`;
-  };
-
-  const words = getWarmWish().toUpperCase().split(" ");
   const displayedTop100 = showFullTop100 ? TOP_100_BOLLYWOOD : TOP_100_BOLLYWOOD.slice(0, 12);
   const displayedTop50 = showFullTop50 ? TOP_50_GLOBAL : TOP_50_GLOBAL.slice(0, 12);
 
   return (
-    <div className="space-y-14 sm:space-y-20 pb-40 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+    <div className="space-y-12 sm:space-y-16 pb-40 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2">
       
-      {/* 1. WORD-TO-WORD ANIMATED STRAIGHT BOLD HEADLINE (NO GLOW, NO CURSIVE) */}
-      <section className="text-center pt-4 pb-2 select-none relative">
-        {/* Clean Architectural Badge */}
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 mb-5 backdrop-blur-md">
-          <span className="w-2 h-2 rounded-full bg-emerald-400" />
-          <span className="text-[11px] font-mono font-bold tracking-widest text-white uppercase">
-            {isAuthenticated ? `VIP ARCHIVE • ${user?.displayName || user?.username}` : `24-BIT STUDIO MASTER • SANCTUARY ACTIVE`}
-          </span>
-        </div>
-
-        {/* Word to Word Animated Straight Bold Title */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="flex flex-wrap items-center justify-center gap-x-3 sm:gap-x-5 gap-y-1 max-w-5xl mx-auto"
-        >
-          {words.map((word, idx) => (
-            <motion.span
-              key={`${word}-${idx}`}
-              variants={wordVariants}
-              className="inline-block font-sans font-black text-5xl sm:text-7xl md:text-8xl lg:text-9xl text-white tracking-tight uppercase leading-none"
-            >
-              {word}
-            </motion.span>
-          ))}
-        </motion.div>
-
-        <p className="font-sans text-xs sm:text-sm md:text-base text-neutral-400 max-w-lg mx-auto font-normal tracking-wide mt-4">
-          A universe sculpted from analog sound • Uncompressed studio recordings
-        </p>
-      </section>
-
-      {/* 2. THE MASTER STUDIO HERO (CLEAN RECTANGULAR ALBUM SLEEVE • ZERO CIRCULAR DISC) */}
+      {/* 1. CHIC EDITORIAL HERO (LEFT: WARM WISH & USER NAME, POWDER PINK PALETTE | RIGHT: SCALLOPED PHONE & FLOATING MUSIC BALLS) */}
       <section className="relative">
-        <MasterStudioHero />
+        <ChicEditorialHero />
       </section>
 
-      {/* 3. KINETIC SOUND RIBBON (Gliding Infinite Masters in Continuous Motion) */}
+      {/* 2. KINETIC SOUND RIBBON (Gliding Infinite Masters in Continuous Motion) */}
       <section className="-mx-4 sm:-mx-6 lg:-mx-8">
         <KineticMarqueeRibbon tracks={trendingTracks} />
       </section>
 
       <KintsugiDivider />
 
-      {/* 4. ON-PAGE ANIMATED MOOD BOXES (DESI LO-FI, PUNJABI HEAT, SUFI ROMANTIC, LATE NIGHT DRIVE) */}
+      {/* 3. ON-PAGE ANIMATED MOOD BOXES (DESI LO-FI, PUNJABI HEAT, SUFI ROMANTIC, LATE NIGHT DRIVE) */}
       <AnimatedMoodBoxes />
 
       <KintsugiDivider />
 
-      {/* 5. INDIA'S TOP 100 BOLLYWOOD (SPACIOUS & EXPANDABLE ON MAIN PAGE) */}
+      {/* 4. INDIA'S TOP 100 BOLLYWOOD (SPACIOUS & EXPANDABLE ON MAIN PAGE) */}
       <section className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-mono font-bold tracking-widest text-white uppercase mb-2">
-              <Trophy className="w-3.5 h-3.5 text-white" />
+              <Trophy className="w-3.5 h-3.5 text-[#FFAEC5]" />
               <span>OFFICIAL INDIAN HIT PARADE</span>
             </div>
             <h2 className="font-sans font-black text-3xl sm:text-4xl text-white tracking-tight uppercase">
@@ -162,10 +85,10 @@ export const HomePage: React.FC = () => {
 
           <button
             onClick={() => setShowFullTop100(!showFullTop100)}
-            className="px-5 py-2.5 rounded-full bg-neutral-800 hover:bg-neutral-700 text-white border border-white/20 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer"
+            className="px-5 py-2.5 rounded-full bg-neutral-900 hover:bg-neutral-800 text-white border border-white/20 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer"
           >
             <span>{showFullTop100 ? "Collapse to Top 12" : "View All 100 Bollywood Songs"}</span>
-            {showFullTop100 ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            {showFullTop100 ? <ChevronUp className="w-4 h-4 text-[#FFAEC5]" /> : <ChevronDown className="w-4 h-4 text-[#FFAEC5]" />}
           </button>
         </div>
 
@@ -178,7 +101,7 @@ export const HomePage: React.FC = () => {
                 <span
                   className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold tracking-tight border ${
                     track.rank <= 3
-                      ? "bg-white text-black border-white font-black"
+                      ? "bg-[#FFAEC5] text-black border-[#FFAEC5] font-black"
                       : "bg-neutral-900 text-white border-white/20"
                   }`}
                 >
@@ -197,12 +120,12 @@ export const HomePage: React.FC = () => {
 
       <KintsugiDivider />
 
-      {/* 6. TOP 50 GLOBAL & BILLBOARD HITS (DIRECTLY ON MAIN PAGE) */}
+      {/* 5. TOP 50 GLOBAL & BILLBOARD HITS (DIRECTLY ON MAIN PAGE) */}
       <section className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-mono font-bold tracking-widest text-white uppercase mb-2">
-              <Globe className="w-3.5 h-3.5 text-white" />
+              <Globe className="w-3.5 h-3.5 text-[#FFAEC5]" />
               <span>GLOBAL BILLBOARD 50</span>
             </div>
             <h2 className="font-sans font-black text-3xl sm:text-4xl text-white tracking-tight uppercase">
@@ -215,10 +138,10 @@ export const HomePage: React.FC = () => {
 
           <button
             onClick={() => setShowFullTop50(!showFullTop50)}
-            className="px-5 py-2.5 rounded-full bg-neutral-800 hover:bg-neutral-700 text-white border border-white/20 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer"
+            className="px-5 py-2.5 rounded-full bg-neutral-900 hover:bg-neutral-800 text-white border border-white/20 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer"
           >
             <span>{showFullTop50 ? "Collapse to Top 12" : "View All 50 Global Hits"}</span>
-            {showFullTop50 ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            {showFullTop50 ? <ChevronUp className="w-4 h-4 text-[#FFAEC5]" /> : <ChevronDown className="w-4 h-4 text-[#FFAEC5]" />}
           </button>
         </div>
 
@@ -230,7 +153,7 @@ export const HomePage: React.FC = () => {
                 <span
                   className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold tracking-tight border ${
                     track.rank <= 3
-                      ? "bg-white text-black border-white font-black"
+                      ? "bg-[#FFAEC5] text-black border-[#FFAEC5] font-black"
                       : "bg-neutral-900 text-white border-white/20"
                   }`}
                 >
@@ -249,12 +172,12 @@ export const HomePage: React.FC = () => {
 
       <KintsugiDivider />
 
-      {/* 7. PERSONALIZED TASTE & USER INTERACTION CACHING */}
+      {/* 6. PERSONALIZED TASTE & USER INTERACTION CACHING */}
       <section className="space-y-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-[#FFAEC5] animate-pulse" />
               <span className="font-sans font-bold text-xs uppercase tracking-wider text-neutral-400">
                 {history.length > 0 ? "Tailored to Your Sonic Profile" : "Personalized For Your Taste"}
               </span>
@@ -269,7 +192,7 @@ export const HomePage: React.FC = () => {
             className="text-xs font-mono text-neutral-400 hover:text-white flex items-center gap-1.5 transition-colors group"
           >
             <span>BROWSE ARCHIVE VAULT</span>
-            <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+            <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform text-[#FFAEC5]" />
           </Link>
         </div>
 

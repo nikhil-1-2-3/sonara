@@ -410,3 +410,4 @@ export const MasterStudioHero: React.FC = () => {
     </div>
   );
 };
+
