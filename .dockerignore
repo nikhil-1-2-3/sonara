@@ -1,0 +1,41 @@
+# Dependencies & caches
+**/node_modules
+.npm
+.eslintcache
+*.tsbuildinfo
+
+# Build outputs (Dockerfiles compile inside builder stage)
+**/dist
+**/build
+.next
+out
+
+# Git & CI
+.git
+.github
+.gitignore
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Logs & runtime
+logs
+*.log
+*.pid
+
+# Docker local volumes & data
+docker/data
+minio_data
+mysql_data
+redis_data
+rabbitmq_data
+
+# IDE & OS
+.idea
+.vscode
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

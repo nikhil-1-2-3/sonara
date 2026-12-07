@@ -1,0 +1,181 @@
+name: CD - Build & Push Docker Hub Images
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'README.md'
+      - 'docs/**'
+  workflow_dispatch:
+    inputs:
+      build_all:
+        description: "Force rebuild and push all 10 service images"
+        required: false
+        type: boolean
+        default: true
+
+concurrency:
+  group: cd-docker-publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify-build:
+    name: Verify Workspace Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build shared contracts & all workspaces
+        run: |
+          npm run build --workspace=@sonora/contracts
+          npm run build --workspaces --if-present
+
+      - name: Verify Docker Hub credentials are configured
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [ -z "$DOCKERHUB_USERNAME" ] || [ -z "$DOCKERHUB_TOKEN" ]; then
+            echo "::error::Missing DOCKERHUB_USERNAME or DOCKERHUB_TOKEN repository secrets in GitHub Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+  detect-changes:
+    name: Detect Services to Publish
+    runs-on: ubuntu-latest
+    outputs:
+      has_changes: ${{ steps.build-matrix.outputs.has_changes }}
+      matrix: ${{ steps.build-matrix.outputs.matrix }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check modified paths
+        uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            shared:
+              - 'packages/contracts/**'
+              - 'package.json'
+              - 'package-lock.json'
+              - 'tsconfig.base.json'
+              - '.dockerignore'
+              - '.github/workflows/docker-publish.yml'
+            frontend:
+              - 'frontend/**'
+            api-gateway:
+              - 'services/api-gateway/**'
+            auth-service:
+              - 'services/auth-service/**'
+            user-service:
+              - 'services/user-service/**'
+            music-service:
+              - 'services/music-service/**'
+            playlist-service:
+              - 'services/playlist-service/**'
+            streaming-service:
+              - 'services/streaming-service/**'
+            together-service:
+              - 'services/together-service/**'
+            social-service:
+              - 'services/social-service/**'
+            artist-service:
+              - 'services/artist-service/**'
+
+      - name: Compute Docker publish matrix
+        id: build-matrix
+        env:
+          SHARED_CHANGED: ${{ steps.filter.outputs.shared }}
+          FRONTEND_CHANGED: ${{ steps.filter.outputs.frontend }}
+          API_GATEWAY_CHANGED: ${{ steps.filter.outputs.api-gateway }}
+          AUTH_CHANGED: ${{ steps.filter.outputs.auth-service }}
+          USER_CHANGED: ${{ steps.filter.outputs.user-service }}
+          MUSIC_CHANGED: ${{ steps.filter.outputs.music-service }}
+          PLAYLIST_CHANGED: ${{ steps.filter.outputs.playlist-service }}
+          STREAMING_CHANGED: ${{ steps.filter.outputs.streaming-service }}
+          TOGETHER_CHANGED: ${{ steps.filter.outputs.together-service }}
+          SOCIAL_CHANGED: ${{ steps.filter.outputs.social-service }}
+          ARTIST_CHANGED: ${{ steps.filter.outputs.artist-service }}
+          BUILD_ALL_INPUT: ${{ inputs.build_all }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          node -e '
+            const allServices = [
+              { service: "frontend", dockerfile: "frontend/Dockerfile", flag: process.env.FRONTEND_CHANGED },
+              { service: "api-gateway", dockerfile: "services/api-gateway/Dockerfile", flag: process.env.API_GATEWAY_CHANGED },
+              { service: "auth-service", dockerfile: "services/auth-service/Dockerfile", flag: process.env.AUTH_CHANGED },
+              { service: "user-service", dockerfile: "services/user-service/Dockerfile", flag: process.env.USER_CHANGED },
+              { service: "music-service", dockerfile: "services/music-service/Dockerfile", flag: process.env.MUSIC_CHANGED },
+              { service: "playlist-service", dockerfile: "services/playlist-service/Dockerfile", flag: process.env.PLAYLIST_CHANGED },
+              { service: "streaming-service", dockerfile: "services/streaming-service/Dockerfile", flag: process.env.STREAMING_CHANGED },
+              { service: "together-service", dockerfile: "services/together-service/Dockerfile", flag: process.env.TOGETHER_CHANGED },
+              { service: "social-service", dockerfile: "services/social-service/Dockerfile", flag: process.env.SOCIAL_CHANGED },
+              { service: "artist-service", dockerfile: "services/artist-service/Dockerfile", flag: process.env.ARTIST_CHANGED },
+            ];
+            const buildAll =
+              process.env.SHARED_CHANGED === "true" ||
+              (process.env.EVENT_NAME === "workflow_dispatch" && process.env.BUILD_ALL_INPUT === "true");
+            const selected = buildAll
+              ? allServices
+              : allServices.filter(s => s.flag === "true");
+            const matrix = { include: selected.map(({ service, dockerfile }) => ({ service, dockerfile })) };
+            const fs = require("fs");
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `has_changes=${selected.length > 0}\n`);
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `matrix=${JSON.stringify(matrix)}\n`);
+          '
+
+  build-and-push:
+    name: Build & Push (${{ matrix.service }})
+    needs: [verify-build, detect-changes]
+    if: needs.detect-changes.outputs.has_changes == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJson(needs.detect-changes.outputs.matrix) }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Extract Docker metadata (tags & labels)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ secrets.DOCKERHUB_USERNAME }}/sonora-${{ matrix.service }}
+          tags: |
+            type=sha,prefix=sha-,format=short
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build and push image to Docker Hub
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=sonora-${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=sonora-${{ matrix.service }}
+
+  # Future step: once Terraform + k3s/kubeadm Kubernetes cluster is provisioned,
+  # add a `deploy-k8s` job here (needs: build-and-push) to roll out the new `sha-<short>` tags.
